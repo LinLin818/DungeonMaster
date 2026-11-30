@@ -94,20 +94,44 @@ namespace CardGame
 
         // ---------------------------------------------------------------- setup
 
-        public void Setup(CardInstance card, bool faceUp, Action<CardView> clickHandler)
+        /// <summary>Raised when the mouse enters (true) or leaves (false) a card. Used by the card preview.</summary>
+        public static event Action<CardView, bool> HoverChanged;
+
+        /// <param name="bindToCard">False for a display-only copy (the preview), so card.view keeps pointing at the real card.</param>
+        public void Setup(CardInstance card, bool faceUp, Action<CardView> clickHandler, bool bindToCard = true)
         {
             Card = card;
-            card.view = this;
+            if (bindToCard) card.view = this;
             onClick = clickHandler;
-            if (healthText) healthDefaultColor = healthText.color;
             SaveFrameDefaults();
             if (selectedGlow) selectedGlow.SetActive(false);
             SetFaceUp(faceUp);
             Refresh();
         }
 
+        /// <summary>Art for card backs (set by the GameManager). Null keeps the placeholder back.</summary>
+        public static Sprite BackSprite;
+
+        /// <summary>
+        /// Turns a placeholder card back (coloured box + "?" children) into the card-back sprite.
+        /// Safe to call repeatedly. Also used for the deck piles.
+        /// </summary>
+        public static void ApplyBackArt(GameObject backObject, Sprite sprite)
+        {
+            if (backObject == null || sprite == null) return;
+            Image img = backObject.GetComponent<Image>();
+            if (img == null) img = backObject.AddComponent<Image>();
+            if (img.sprite == sprite) return;
+            img.sprite = sprite;
+            img.type = Image.Type.Simple;
+            img.color = Color.white;
+            img.preserveAspect = true;
+            foreach (Transform child in backObject.transform) child.gameObject.SetActive(false);
+        }
+
         public void SetFaceUp(bool faceUp)
         {
+            if (!faceUp) ApplyBackArt(back, BackSprite);
             if (front) front.SetActive(faceUp);
             if (back) back.SetActive(!faceUp);
         }
@@ -241,6 +265,7 @@ namespace CardGame
         {
             if (defaultsSaved) return;
             defaultsSaved = true;
+            if (healthText) healthDefaultColor = healthText.color; // once, before any damage tint
 
             // Works with prefabs made before these fields existed.
             if (frameImage == null && front != null) frameImage = front.GetComponent<Image>();
@@ -276,12 +301,20 @@ namespace CardGame
         {
             hovered = true;
             if (InHand && !IsAnimating) RestPose();
+            HoverChanged?.Invoke(this, true);
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
             hovered = false;
             if (InHand && !IsAnimating) RestPose();
+            HoverChanged?.Invoke(this, false);
+        }
+
+        void OnDisable()
+        {
+            // A card destroyed or hidden under the mouse never gets OnPointerExit.
+            if (hovered) { hovered = false; HoverChanged?.Invoke(this, false); }
         }
 
         /// <summary>Normal resting position: lifted if hovered/selected in hand, flat otherwise.</summary>

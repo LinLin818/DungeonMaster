@@ -18,6 +18,8 @@ namespace CardGame
         public RectTransform stackRoot;
         [Tooltip("A simple card-back image prefab.")]
         public GameObject cardBackPrefab;
+        [Tooltip("Optional card-back art for the stack (set by the GameManager for the decks).")]
+        public Sprite backSprite;
         public TMP_Text label;
         [Tooltip("Glow shown when the player is allowed to draw.")]
         public GameObject highlight;
@@ -119,7 +121,11 @@ namespace CardGame
             int wanted = cards.Count == 0 ? 0 : Mathf.Clamp(Mathf.CeilToInt(cards.Count / (float)cardsPerBack), 1, maxBacksShown);
 
             while (backs.Count < wanted)
-                backs.Add(Instantiate(cardBackPrefab, stackRoot));
+            {
+                GameObject b = Instantiate(cardBackPrefab, stackRoot);
+                CardView.ApplyBackArt(b, backSprite);
+                backs.Add(b);
+            }
 
             while (backs.Count > wanted)
             {

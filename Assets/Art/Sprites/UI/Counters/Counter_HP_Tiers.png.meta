@@ -1,0 +1,1770 @@
+fileFormatVersion: 2
+guid: 41868400d089b09103b01de37d876d6a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1107796450746010728
+    second: Counter_HP_White_0
+  - first:
+      213: 713349395556483238
+    second: Counter_HP_White_1
+  - first:
+      213: 145017496688567800
+    second: Counter_HP_White_2
+  - first:
+      213: 759187528281923345
+    second: Counter_HP_White_3
+  - first:
+      213: 384413749291932939
+    second: Counter_HP_White_4
+  - first:
+      213: 254085600312060255
+    second: Counter_HP_White_5
+  - first:
+      213: 766027355438535229
+    second: Counter_HP_White_6
+  - first:
+      213: 627930570590016884
+    second: Counter_HP_White_7
+  - first:
+      213: 1043419361075059556
+    second: Counter_HP_White_8
+  - first:
+      213: 691009870130329145
+    second: Counter_HP_White_9
+  - first:
+      213: 329245725004938006
+    second: Counter_HP_White_10
+  - first:
+      213: 604667062818665913
+    second: Counter_HP_White_11
+  - first:
+      213: 128346807863509749
+    second: Counter_HP_White_12
+  - first:
+      213: 724649502269343695
+    second: Counter_HP_White_13
+  - first:
+      213: 854740265932737151
+    second: Counter_HP_White_14
+  - first:
+      213: 671945222800792875
+    second: Counter_HP_White_15
+  - first:
+      213: 623691296790188105
+    second: Counter_HP_White_16
+  - first:
+      213: 234268286219659530
+    second: Counter_HP_White_17
+  - first:
+      213: 235123141729770073
+    second: Counter_HP_White_18
+  - first:
+      213: 580703690649956408
+    second: Counter_HP_White_19
+  - first:
+      213: 860183179807524253
+    second: Counter_HP_White_20
+  - first:
+      213: 34672651360511760
+    second: Counter_HP_Yellow_0
+  - first:
+      213: 104449096932895354
+    second: Counter_HP_Yellow_1
+  - first:
+      213: 702356734784278396
+    second: Counter_HP_Yellow_2
+  - first:
+      213: 1035575289832826521
+    second: Counter_HP_Yellow_3
+  - first:
+      213: 527846646618778082
+    second: Counter_HP_Yellow_4
+  - first:
+      213: 529651721168386630
+    second: Counter_HP_Yellow_5
+  - first:
+      213: 299240702560914503
+    second: Counter_HP_Yellow_6
+  - first:
+      213: 919601690982624582
+    second: Counter_HP_Yellow_7
+  - first:
+      213: 1060626610177719079
+    second: Counter_HP_Yellow_8
+  - first:
+      213: 719634895095701
+    second: Counter_HP_Yellow_9
+  - first:
+      213: 14120074796242383
+    second: Counter_HP_Yellow_10
+  - first:
+      213: 782727911872460921
+    second: Counter_HP_Yellow_11
+  - first:
+      213: 123972154987454476
+    second: Counter_HP_Yellow_12
+  - first:
+      213: 989498512994744741
+    second: Counter_HP_Yellow_13
+  - first:
+      213: 885359058768163674
+    second: Counter_HP_Yellow_14
+  - first:
+      213: 143788413953121671
+    second: Counter_HP_Yellow_15
+  - first:
+      213: 43945448484579554
+    second: Counter_HP_Yellow_16
+  - first:
+      213: 355051624757497993
+    second: Counter_HP_Yellow_17
+  - first:
+      213: 656607990240723642
+    second: Counter_HP_Yellow_18
+  - first:
+      213: 683305114633827477
+    second: Counter_HP_Yellow_19
+  - first:
+      213: 130311888458530323
+    second: Counter_HP_Yellow_20
+  - first:
+      213: 584180307323947044
+    second: Counter_HP_Red_0
+  - first:
+      213: 283888027709863515
+    second: Counter_HP_Red_1
+  - first:
+      213: 584686122157739684
+    second: Counter_HP_Red_2
+  - first:
+      213: 92214581900393248
+    second: Counter_HP_Red_3
+  - first:
+      213: 184284587100915332
+    second: Counter_HP_Red_4
+  - first:
+      213: 261567419400459815
+    second: Counter_HP_Red_5
+  - first:
+      213: 88312621555833307
+    second: Counter_HP_Red_6
+  - first:
+      213: 868439453937165222
+    second: Counter_HP_Red_7
+  - first:
+      213: 961808536098621034
+    second: Counter_HP_Red_8
+  - first:
+      213: 390631952565159292
+    second: Counter_HP_Red_9
+  - first:
+      213: 1088095148401925894
+    second: Counter_HP_Red_10
+  - first:
+      213: 183999206060641141
+    second: Counter_HP_Red_11
+  - first:
+      213: 874284918826428963
+    second: Counter_HP_Red_12
+  - first:
+      213: 787938026997364043
+    second: Counter_HP_Red_13
+  - first:
+      213: 89615249744211529
+    second: Counter_HP_Red_14
+  - first:
+      213: 901156382665611194
+    second: Counter_HP_Red_15
+  - first:
+      213: 1107227684849779102
+    second: Counter_HP_Red_16
+  - first:
+      213: 774852608709526916
+    second: Counter_HP_Red_17
+  - first:
+      213: 647662187588584743
+    second: Counter_HP_Red_18
+  - first:
+      213: 17154653798720632
+    second: Counter_HP_Red_19
+  - first:
+      213: 273780371646424473
+    second: Counter_HP_Red_20
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Counter_HP_White_0
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccb484f7a71ffa4713a433da3ba49458
+      internalID: 1107796450746010728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_1
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69acdc427728aa39b65a237660f3ce12
+      internalID: 713349395556483238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_2
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a695844d0c63a98caf76be77b5c7a891
+      internalID: 145017496688567800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_3
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1c96bbc40a23b0f74ee5cd595c47f1e
+      internalID: 759187528281923345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_4
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e772e6c17a6ce448a65d1bdd9c2fd626
+      internalID: 384413749291932939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_5
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30448232b4ba2f90dec0761c76b54b9d
+      internalID: 254085600312060255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_6
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 003d1e84ccbf0bfb8ee8518d87056316
+      internalID: 766027355438535229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_7
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 192a039e7dae40ce7e5ba69c56f4ba09
+      internalID: 627930570590016884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_8
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14666edc8ab4e3f1c1846a0a2aab2e71
+      internalID: 1043419361075059556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_9
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aca8a6bfec13d023782c31cfa039939d
+      internalID: 691009870130329145
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_10
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 027c37f111f06f8be7f9426503d0f61e
+      internalID: 329245725004938006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_11
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35c31ee546f85c6dfddce28bb3d75502
+      internalID: 604667062818665913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_12
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4225f4e95f7e9a82b8758f972d690926
+      internalID: 128346807863509749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_13
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 316f60be7d5b97fa24fa6ba1995c227e
+      internalID: 724649502269343695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_14
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e7670fc4bba8683672bf90a4ab4ed24
+      internalID: 854740265932737151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_15
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 513decff9a31b5b64a6c33d354651f1f
+      internalID: 671945222800792875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_16
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa76196204592db553b9e53eee667cf8
+      internalID: 623691296790188105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_17
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23c3057664084de76890e5146bfa13a5
+      internalID: 234268286219659530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_18
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05fc40833a64debbe073bfcbc7cac145
+      internalID: 235123141729770073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_19
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: debb83d373f06e3d098802ff869446b5
+      internalID: 580703690649956408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_White_20
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 28
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b432a2e419458a160ac62e66171a19e8
+      internalID: 860183179807524253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_0
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 539205a478104ae7df36a9fe04c68b6d
+      internalID: 34672651360511760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_1
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8052286c17addd7df3779f7372d82474
+      internalID: 104449096932895354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_2
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73d93a558b6d1a5abae2d2bb683bb19d
+      internalID: 702356734784278396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_3
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 258a5f4aebc4d64e321b9ad5111f2f85
+      internalID: 1035575289832826521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_4
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 377a9a9490e884148c802792b0378157
+      internalID: 527846646618778082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_5
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b2ee57b9fa228391921064d66f3f287
+      internalID: 529651721168386630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_6
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 915fb49e1b03ff9b14db9c50b0fed2e8
+      internalID: 299240702560914503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_7
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b8617870cd7d93d937f074674ebb74a
+      internalID: 919601690982624582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_8
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0883324095720f7edb5f6d1a8b9bd2ff
+      internalID: 1060626610177719079
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_9
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c834606026fe25a1bcc52ed14166089
+      internalID: 719634895095701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_10
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df6e9d11ef1cd17145eddb7ebe8a62ff
+      internalID: 14120074796242383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_11
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a55d0c3eb09c20e5047bb32de5f1ae76
+      internalID: 782727911872460921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_12
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e5ccc378835c37a04f28a3999d3d4c4
+      internalID: 123972154987454476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_13
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2af59c8ae03fd7dd8598db006481e047
+      internalID: 989498512994744741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_14
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e76747e0f7f9462fda14cf3d5f22b0c4
+      internalID: 885359058768163674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_15
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1a0820316026c5049a2356f6585ea50
+      internalID: 143788413953121671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_16
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3285d9dc777c07073e8c0eaa448583be
+      internalID: 43945448484579554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_17
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 600f804efc3ad75e780219267f55ed63
+      internalID: 355051624757497993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_18
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f4c66b6922673c440a138cfcac8315c
+      internalID: 656607990240723642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_19
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae03338c57c316e8b0c73d4b20a34c5e
+      internalID: 683305114633827477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Yellow_20
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 15
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c311a5c28aa5c09c5ebcf932d25dea7a
+      internalID: 130311888458530323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_0
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b3cfd045d2ec86757e73374131fbf76
+      internalID: 584180307323947044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_1
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb0078c0a3a606c3843fa2ae790c9c98
+      internalID: 283888027709863515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_2
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04c6b785c8c7b1407fa477484e81b80b
+      internalID: 584686122157739684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_3
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dae5f33a3007d85fc680d4224b43b0ed
+      internalID: 92214581900393248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_4
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 958d54c512ad35df3af687d0b8f42f30
+      internalID: 184284587100915332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_5
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1457ec7a4d71ca6845ff0dd8bd9d24c4
+      internalID: 261567419400459815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_6
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b73e639ac5807745ed23b63919685955
+      internalID: 88312621555833307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_7
+      rect:
+        serializedVersion: 2
+        x: 212
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47a53fddda70c2be9e470f6b42aca411
+      internalID: 868439453937165222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_8
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5253cec7d2b84d16e640a73e944b067c
+      internalID: 961808536098621034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_9
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4720416d3818372a5b76e737878a19d4
+      internalID: 390631952565159292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_10
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 762d3b5f6c7606a9aeb64fdfb9204642
+      internalID: 1088095148401925894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_11
+      rect:
+        serializedVersion: 2
+        x: 332
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bdcabd78e63e4264938de35d3d2b828
+      internalID: 183999206060641141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_12
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce5fe6007848c1c39318f35874d2ac3d
+      internalID: 874284918826428963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_13
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fe9085096519da77cd5a893d0c7504e
+      internalID: 787938026997364043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_14
+      rect:
+        serializedVersion: 2
+        x: 422
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: defb4007b098cb09de52a086ea489706
+      internalID: 89615249744211529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_15
+      rect:
+        serializedVersion: 2
+        x: 452
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 289a2f111ed621b7dc5309c28af8003f
+      internalID: 901156382665611194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_16
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6d994050d50c0f33621babc2f13a559
+      internalID: 1107227684849779102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_17
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d3f07726b8c865e9e45c0d6c58955c9
+      internalID: 774852608709526916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_18
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f2ba95c680014cb3c9eba97d58977a5
+      internalID: 647662187588584743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_19
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbef206bbb1c3830e414d950db74fb1b
+      internalID: 17154653798720632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Counter_HP_Red_20
+      rect:
+        serializedVersion: 2
+        x: 602
+        y: 2
+        width: 28
+        height: 11
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a8fd2c2caeae09655338cdc280e4469
+      internalID: 273780371646424473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Counter_HP_White_0: 1107796450746010728
+      Counter_HP_White_1: 713349395556483238
+      Counter_HP_White_2: 145017496688567800
+      Counter_HP_White_3: 759187528281923345
+      Counter_HP_White_4: 384413749291932939
+      Counter_HP_White_5: 254085600312060255
+      Counter_HP_White_6: 766027355438535229
+      Counter_HP_White_7: 627930570590016884
+      Counter_HP_White_8: 1043419361075059556
+      Counter_HP_White_9: 691009870130329145
+      Counter_HP_White_10: 329245725004938006
+      Counter_HP_White_11: 604667062818665913
+      Counter_HP_White_12: 128346807863509749
+      Counter_HP_White_13: 724649502269343695
+      Counter_HP_White_14: 854740265932737151
+      Counter_HP_White_15: 671945222800792875
+      Counter_HP_White_16: 623691296790188105
+      Counter_HP_White_17: 234268286219659530
+      Counter_HP_White_18: 235123141729770073
+      Counter_HP_White_19: 580703690649956408
+      Counter_HP_White_20: 860183179807524253
+      Counter_HP_Yellow_0: 34672651360511760
+      Counter_HP_Yellow_1: 104449096932895354
+      Counter_HP_Yellow_2: 702356734784278396
+      Counter_HP_Yellow_3: 1035575289832826521
+      Counter_HP_Yellow_4: 527846646618778082
+      Counter_HP_Yellow_5: 529651721168386630
+      Counter_HP_Yellow_6: 299240702560914503
+      Counter_HP_Yellow_7: 919601690982624582
+      Counter_HP_Yellow_8: 1060626610177719079
+      Counter_HP_Yellow_9: 719634895095701
+      Counter_HP_Yellow_10: 14120074796242383
+      Counter_HP_Yellow_11: 782727911872460921
+      Counter_HP_Yellow_12: 123972154987454476
+      Counter_HP_Yellow_13: 989498512994744741
+      Counter_HP_Yellow_14: 885359058768163674
+      Counter_HP_Yellow_15: 143788413953121671
+      Counter_HP_Yellow_16: 43945448484579554
+      Counter_HP_Yellow_17: 355051624757497993
+      Counter_HP_Yellow_18: 656607990240723642
+      Counter_HP_Yellow_19: 683305114633827477
+      Counter_HP_Yellow_20: 130311888458530323
+      Counter_HP_Red_0: 584180307323947044
+      Counter_HP_Red_1: 283888027709863515
+      Counter_HP_Red_2: 584686122157739684
+      Counter_HP_Red_3: 92214581900393248
+      Counter_HP_Red_4: 184284587100915332
+      Counter_HP_Red_5: 261567419400459815
+      Counter_HP_Red_6: 88312621555833307
+      Counter_HP_Red_7: 868439453937165222
+      Counter_HP_Red_8: 961808536098621034
+      Counter_HP_Red_9: 390631952565159292
+      Counter_HP_Red_10: 1088095148401925894
+      Counter_HP_Red_11: 183999206060641141
+      Counter_HP_Red_12: 874284918826428963
+      Counter_HP_Red_13: 787938026997364043
+      Counter_HP_Red_14: 89615249744211529
+      Counter_HP_Red_15: 901156382665611194
+      Counter_HP_Red_16: 1107227684849779102
+      Counter_HP_Red_17: 774852608709526916
+      Counter_HP_Red_18: 647662187588584743
+      Counter_HP_Red_19: 17154653798720632
+      Counter_HP_Red_20: 273780371646424473
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

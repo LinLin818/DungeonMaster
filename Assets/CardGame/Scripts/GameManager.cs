@@ -12,11 +12,11 @@ namespace CardGame
     ///
     /// Setup
     ///   Each player gets one element deck (Fire, Grass or Water; random by default), 2 copies of each card.
-    ///   Both start with startingHealth HP. The first player draws 4, the second draws 5.
+    ///   Both start with startingHealth HP. The first player draws 2, the second draws 3 (Opening Hand settings).
     ///   The first player can't attack on their first turn.
     ///
     /// Each turn
-    ///   1. Refresh: discard your hand, draw 5 (not on your very first turn), mana refills to 5.
+    ///   1. Refresh: discard your hand, draw handSize = 3 (not on your very first turn), mana refills to 5.
     ///   2. Main phase, in any order:
     ///        summon a servant / set a trap ..... card cost   (click a hand card, then a glowing slot)
     ///        cast a spell ...................... card cost   (click it, then a glowing target; or click it
@@ -28,7 +28,8 @@ namespace CardGame
     ///
     /// Servants can't attack the turn they're summoned (unless they have BLAZE) or moved, and attack once
     /// per turn. Combat stays in its lane. Blocking is automatic and free: a servant in that lane always
-    /// blocks (both deal damage to each other, no damage to the player); an empty lane means the player is hit.
+    /// blocks (both deal damage to each other); if the blocker dies, the leftover damage overflows to the player.
+    /// An empty lane means the player takes the full hit.
     ///
     /// Keywords: BLAZE (attack the turn it's summoned), TORRENT (can't attack on its next turn),
     /// OVERGROW (+1 HP at the start of each of your turns and when summoned).
@@ -54,6 +55,8 @@ namespace CardGame
         [Tooltip("Which element deck the enemy plays. Random picks one different from yours when possible.")]
         public DeckElement enemyDeckElement = DeckElement.Random;
         public CardView cardPrefab;
+        [Tooltip("Art for face-down cards and the deck piles. Leave empty to keep the plain placeholder back.")]
+        public Sprite cardBackSprite;
 
         [Header("Piles")]
         public DeckPile playerDeck;
@@ -83,15 +86,19 @@ namespace CardGame
         public TMP_Text enemyHandText;
 
         [Header("UI")]
+        [Tooltip("Big copy of the hovered / selected card. Created on the left of the board if left empty.")]
+        public CardPreview cardPreview;
+        [Tooltip("Running list of what happened, under the preview. Created there if left empty.")]
+        public GameLog gameLog;
         public TMP_Text logText;
         public Button endTurnButton;
         public Button restartButton;
 
         [Header("Rules")]
-        [Range(10, 20)] public int startingHealth = 20;
-        public int handSize = 5;
-        public int firstPlayerOpeningHand = 4;
-        public int secondPlayerOpeningHand = 5;
+        [Range(10, 20)] public int startingHealth = 10;
+        public int handSize = 3;
+        public int firstPlayerOpeningHand = 2;
+        public int secondPlayerOpeningHand = 3;
         public int manaPerTurn = 5;
         public int moveCost = 1;
         public FirstTurn firstTurn = FirstTurn.Random;
@@ -115,6 +122,8 @@ namespace CardGame
         bool attackCancelled;           // set by attack traps
         BoardSlot choosingAllyFor;      // Fern: the servant whose "give an ally OVERGROW" is waiting for your click
         BoardSlot chosenAllySlot;
+        CardView hoveredView;           // card under the mouse (for the preview)
+        bool enemyTurnRunning;          // tints battle-log entries made during the enemy's turn
 
         // ================================================================ lifecycle
 
@@ -125,7 +134,52 @@ namespace CardGame
             AddClickArea(enemyPortrait, OnEnemyPortraitClicked);
             endTurnButton.onClick.AddListener(OnEndTurnPressed);
             if (restartButton) restartButton.onClick.AddListener(Restart);
+
+            // Card back art for face-down cards and the deck piles.
+            CardView.BackSprite = cardBackSprite;
+            playerDeck.backSprite = enemyDeck.backSprite = cardBackSprite;
+
+            // Left column of the board (canvas units; the board is 1920x1080, its inside spans y +322..-326):
+            // card preview at 3x the card art on top, its status line, then the battle log down to the bottom edge.
+            if (!cardPreview) cardPreview = CardPreview.Create(playerHand.parent, cardPrefab, new Vector2(-742f, 130f), 360f);
+            if (!gameLog) gameLog = GameLog.Create(playerHand.parent, new Vector2(-742f, -203f), new Vector2(400f, 226f));
+            cardPreview.source = PreviewCard;
+            cardPreview.describe = PreviewStatus;
+            CardView.HoverChanged += OnCardHover;
+
             StartGame();
+        }
+
+        void OnDestroy() => CardView.HoverChanged -= OnCardHover;
+
+        void OnCardHover(CardView view, bool entered)
+        {
+            if (entered) hoveredView = view;
+            else if (hoveredView == view) hoveredView = null;
+        }
+
+        /// <summary>The hovered card if you're allowed to see it, otherwise your selected card, otherwise nothing.</summary>
+        CardInstance PreviewCard()
+        {
+            if (hoveredView && hoveredView.Card != null && CanSee(hoveredView)) return hoveredView.Card;
+            if (selected && selected.Card != null) return selected.Card;
+            return null;
+        }
+
+        /// <summary>Face-up cards, and your own face-down traps. Not the enemy's hidden traps.</summary>
+        bool CanSee(CardView view)
+        {
+            if (view.IsFaceUp) return true;
+            BoardSlot slot = SlotOf(view.Card);
+            return slot != null && slot.isPlayerSide;
+        }
+
+        static string PreviewStatus(CardInstance c)
+        {
+            List<string> s = StatusList(c);
+            if (c.IsServant && c.cannotAttackThisTurn) s.Add("can't attack this turn");
+            if (c.IsServant && c.cannotMoveThisTurn) s.Add("can't move this turn");
+            return string.Join("  ·  ", s);
         }
 
         IEnumerable<BoardSlot> AllSlots()
@@ -154,6 +208,8 @@ namespace CardGame
             playerTurns = enemyTurns = 0;
             gameOver = false;
             playerTurnActive = false;
+            enemyTurnRunning = false;
+            if (gameLog) gameLog.Clear();
             playerGoesFirst = firstTurn == FirstTurn.Player || (firstTurn == FirstTurn.Random && UnityEngine.Random.value < 0.5f);
 
             // Each side plays one element deck (Fill with 1 copy per entry; the list already holds the copies).
@@ -261,6 +317,7 @@ namespace CardGame
         {
             busy = true;
             playerTurns++;
+            LogTurn($"TURN {playerTurns + enemyTurns}  ·  YOUR TURN");
 
             // Refresh: discard the hand and draw a new one (your opening hand is your first turn's hand).
             if (playerTurns > 1)
@@ -275,7 +332,7 @@ namespace CardGame
             busy = false;
             playerTurnActive = true;
             endTurnButton.interactable = true;
-            Log(FirstTurnNoAttack(true)
+            Hint(FirstTurnNoAttack(true)
                 ? "Your turn. Play cards and set up. (The first player can't attack on their first turn.)"
                 : "Your turn. Play cards, then click a servant to attack or move it.");
             RefreshUI();
@@ -331,8 +388,10 @@ namespace CardGame
             playerTurnActive = false;
             endTurnButton.interactable = false;
             enemyTurns++;
+            enemyTurnRunning = true;
 
-            Log("Enemy turn...");
+            LogTurn($"TURN {playerTurns + enemyTurns}  ·  ENEMY TURN");
+            Hint("Enemy turn...");
             yield return new WaitForSeconds(0.4f);
 
             if (enemyTurns > 1)
@@ -360,6 +419,7 @@ namespace CardGame
             }
 
             EndOwnTurn(enemyServantSlots);
+            enemyTurnRunning = false;
             busy = false;
         }
 
@@ -372,7 +432,7 @@ namespace CardGame
         void OnPlayerDeckClicked()
         {
             if (gameOver) return;
-            Log("Cards are drawn automatically: each turn you discard your hand and draw 5.");
+            Hint($"Cards are drawn automatically: each turn you discard your hand and draw {handSize}.");
         }
 
         /// <summary>Refills an empty deck from the graveyard. Returns false if there is nothing to draw at all.</summary>
@@ -470,7 +530,7 @@ namespace CardGame
                 return;
             }
 
-            if (card.data.cost > mana) { Log($"Not enough mana for {card.data.cardName} (costs {card.data.cost})."); return; }
+            if (card.data.cost > mana) { Hint($"Not enough mana for {card.data.cardName} (costs {card.data.cost})."); return; }
 
             Deselect();
             selected = view;
@@ -478,9 +538,9 @@ namespace CardGame
 
             if (card.IsSpell)
             {
-                if (!card.data.SpellNeedsTarget) { Log($"{card.data.cardName}: {card.data.description} Click it again to cast."); return; }
+                if (!card.data.SpellNeedsTarget) { Hint($"{card.data.cardName}: {card.data.description} Click it again to cast."); return; }
                 int targets = HighlightSpellTargets(card.data, true);
-                Log(targets == 0
+                Hint(targets == 0
                     ? $"{card.data.cardName} has no target right now."
                     : $"{card.data.cardName}: {card.data.description} Click a glowing servant.");
                 return;
@@ -490,7 +550,7 @@ namespace CardGame
             foreach (BoardSlot s in card.IsTrap ? playerTrapSlots : playerServantSlots)
                 if (s.IsEmpty) { s.SetHighlight(true); open++; }
 
-            Log(open == 0
+            Hint(open == 0
                 ? $"No empty {(card.IsTrap ? "trap" : "servant")} slot for {card.data.cardName}."
                 : $"Place {card.data.cardName} in a glowing {(card.IsTrap ? "trap" : "servant")} slot.");
         }
@@ -517,10 +577,16 @@ namespace CardGame
             string movePart = c.cannotMoveThisTurn ? "It's entangled and can't move."
                 : mana >= cost ? $"Click another servant slot to move it ({(cost == 0 ? "free" : cost + " mana")})."
                 : "No mana left to move it.";
-            Log($"{c.data.cardName} ({c.attack}/{c.health}){Statuses(c)}. {attackPart} {movePart}");
+            Hint($"{c.data.cardName} ({c.attack}/{c.health}){Statuses(c)}. {attackPart} {movePart}");
         }
 
         static string Statuses(CardInstance c)
+        {
+            List<string> s = StatusList(c);
+            return s.Count == 0 ? "" : " [" + string.Join(", ", s) + "]";
+        }
+
+        static List<string> StatusList(CardInstance c)
         {
             var s = new List<string>();
             if (c.HasBlazeNow) s.Add("BLAZE");
@@ -528,7 +594,7 @@ namespace CardGame
             if (c.shielded) s.Add("shielded");
             if (c.torrentPending) s.Add("TORRENT next turn");
             if (c.entanglePending) s.Add("entangled next turn");
-            return s.Count == 0 ? "" : " [" + string.Join(", ", s) + "]";
+            return s;
         }
 
         void Deselect()
@@ -563,7 +629,7 @@ namespace CardGame
         {
             if (choosingAllyFor != null) { OnAllyChoiceClicked(slot); return; }
             if (busy || gameOver || !playerTurnActive) return;
-            if (selected == null) { Log("Select a card in your hand or one of your servants first."); return; }
+            if (selected == null) { Hint("Select a card in your hand or one of your servants first."); return; }
 
             CardInstance card = selected.Card;
 
@@ -575,7 +641,7 @@ namespace CardGame
             {
                 if (!slot.isPlayerSide || !slot.IsEmpty || slot.kind != card.data.type)
                 {
-                    Log(card.IsTrap ? "Traps go in your empty TRAP slots." : "Servants go in your empty SERVANT slots.");
+                    Hint(card.IsTrap ? "Traps go in your empty TRAP slots." : "Servants go in your empty SERVANT slots.");
                     return;
                 }
                 StartCoroutine(PlayerPlaceRoutine(selected, slot));
@@ -590,7 +656,7 @@ namespace CardGame
             if (!slot.isPlayerSide && slot.kind == CardType.Servant && slot.lane == from.lane) { TryPlayerAttack(from); return; }
             if (slot.isPlayerSide && slot.kind == CardType.Servant) { TryPlayerMove(from, slot); return; }
 
-            Log(slot.isPlayerSide
+            Hint(slot.isPlayerSide
                 ? "Servants can only move to your SERVANT slots."
                 : "Attacks stay in their lane: click the enemy slot straight across, or the enemy portrait.");
         }
@@ -598,7 +664,7 @@ namespace CardGame
         void OnEnemyPortraitClicked()
         {
             if (busy || gameOver || !playerTurnActive) return;
-            if (selected == null || selected.InHand) { Log("Select one of your servants first, then click here to attack."); return; }
+            if (selected == null || selected.InHand) { Hint("Select one of your servants first, then click here to attack."); return; }
             BoardSlot from = SlotOf(selected.Card);
             if (from != null) TryPlayerAttack(from);
         }
@@ -617,9 +683,10 @@ namespace CardGame
             view.InHand = false;
             view.SetPlayable(true);
             slot.Hold(view);
+            if (card.IsTrap) view.SetFaceUp(false); // traps are set face-down (hover it to see yours)
             view.FlyFrom(from, 0f, -8f);
 
-            Log(card.IsTrap ? $"You set a trap: {card.data.cardName}." : $"You summoned {card.data.cardName}.");
+            Log(card.IsTrap ? $"You set {card.data.cardName} face-down. Hover it to check it." : $"You summoned {card.data.cardName}.");
             RefreshUI();
 
             if (card.IsServant) yield return OnServantSummoned(slot, true);
@@ -634,7 +701,7 @@ namespace CardGame
             CardInstance attacker = from.Occupant;
             if (attacker == null) return;
             string why = WhyCantAttack(attacker, true);
-            if (why != null) { Log($"{attacker.data.cardName} can't attack: {why}."); return; }
+            if (why != null) { Hint($"{attacker.data.cardName} can't attack: {why}."); return; }
             StartCoroutine(PlayerAttackRoutine(from));
         }
 
@@ -652,9 +719,9 @@ namespace CardGame
         void TryPlayerMove(BoardSlot from, BoardSlot to)
         {
             CardInstance a = from.Occupant, b = to.Occupant;
-            if (mana < MoveCostOf(a)) { Log($"Moving {a.data.cardName} costs {MoveCostOf(a)} mana."); return; }
-            if (a.cannotMoveThisTurn) { Log($"{a.data.cardName} is entangled and can't move this turn."); return; }
-            if (b != null && b.cannotMoveThisTurn) { Log($"{b.data.cardName} is entangled and can't be swapped this turn."); return; }
+            if (mana < MoveCostOf(a)) { Hint($"Moving {a.data.cardName} costs {MoveCostOf(a)} mana."); return; }
+            if (a.cannotMoveThisTurn) { Hint($"{a.data.cardName} is entangled and can't move this turn."); return; }
+            if (b != null && b.cannotMoveThisTurn) { Hint($"{b.data.cardName} is entangled and can't be swapped this turn."); return; }
             StartCoroutine(PlayerMoveRoutine(from, to));
         }
 
@@ -732,14 +799,14 @@ namespace CardGame
             CardInstance spell = selected.Card;
             CardData d = spell.data;
 
-            if (!d.SpellNeedsTarget) { Log($"Click {d.cardName} again to cast it."); return; }
+            if (!d.SpellNeedsTarget) { Hint($"Click {d.cardName} again to cast it."); return; }
 
             // Riptide, second click: the lane to move the enemy servant to.
             if (d.effect == CardEffect.MoveEnemyServant && spellSourceSlot != null)
             {
                 if (slot.isPlayerSide || slot.kind != CardType.Servant || slot == spellSourceSlot)
                 {
-                    Log("Pick another enemy SERVANT slot to move it to.");
+                    Hint("Pick another enemy SERVANT slot to move it to.");
                     return;
                 }
                 StartCoroutine(CastSpellRoutine(spell, selected, true, spellSourceSlot, slot));
@@ -748,7 +815,7 @@ namespace CardGame
 
             if (!IsValidSpellTarget(d, slot, true))
             {
-                Log(d.SpellTargetsEnemyOnly ? "Pick a glowing enemy servant."
+                Hint(d.SpellTargetsEnemyOnly ? "Pick a glowing enemy servant."
                     : d.effect == CardEffect.BlazeAndAttackThisTurn ? "Pick one of your servants." : "Pick a glowing servant.");
                 return;
             }
@@ -758,7 +825,7 @@ namespace CardGame
                 spellSourceSlot = slot;
                 foreach (BoardSlot s in AllSlots()) s.SetHighlight(false);
                 foreach (BoardSlot s in enemyServantSlots) if (s != slot) s.SetHighlight(true);
-                Log($"Move {slot.Occupant.data.cardName} to which lane? Click a glowing enemy slot (taken slots swap).");
+                Hint($"Move {slot.Occupant.data.cardName} to which lane? Click a glowing enemy slot (taken slots swap).");
                 return;
             }
 
@@ -1060,7 +1127,7 @@ namespace CardGame
                 chosenAllySlot = null;
                 choosingAllyFor = sourceSlot;
                 foreach (BoardSlot s in options) s.SetHighlight(true);
-                Log($"{source.data.cardName}: click one of your glowing servants to give it OVERGROW.");
+                Hint($"{source.data.cardName}: click one of your glowing servants to give it OVERGROW.");
                 while (chosenAllySlot == null) yield return null;
                 chosen = chosenAllySlot;
                 choosingAllyFor = null;
@@ -1075,7 +1142,7 @@ namespace CardGame
         {
             if (slot == null || !slot.isPlayerSide || slot.kind != CardType.Servant || slot == choosingAllyFor || slot.Occupant == null)
             {
-                Log("Click one of your glowing servants to give it OVERGROW.");
+                Hint("Click one of your glowing servants to give it OVERGROW.");
                 return;
             }
             chosenAllySlot = slot;
@@ -1199,11 +1266,23 @@ namespace CardGame
             if (b != null && b.view != null)
             {
                 yield return a.view.AttackNudge(b.view.visual.position);
-                // Both deal damage at the same time; the defending player takes none.
+                // Both deal damage at the same time.
+                int blockerHealth = b.health;
                 int toB = DealDamage(b, a.attack, inBattle: true);
                 int toA = DealDamage(a, b.attack, inBattle: true);
+                // Overflow: if the blocker dies, damage beyond its remaining HP hits the defending player.
+                // (Battle armour is already taken off toB; a Bubble Shield makes toB 0, so nothing overflows.)
+                int overflow = b.IsDead ? Mathf.Max(0, toB - Mathf.Max(0, blockerHealth)) : 0;
                 Log($"{b.data.cardName} blocks {a.data.cardName}: {a.data.cardName} takes {toA}, {b.data.cardName} takes {toB}.");
                 ResolveDeaths();
+
+                if (overflow > 0)
+                {
+                    if (attackerIsPlayer) enemyHealth -= overflow;
+                    else playerHealth -= overflow;
+                    Log(attackerIsPlayer ? $"Overflow! {a.data.cardName} breaks through for {overflow} damage to the enemy."
+                                         : $"Overflow! {a.data.cardName} breaks through for {overflow} damage to you.");
+                }
             }
             else
             {
@@ -1491,9 +1570,9 @@ namespace CardGame
 
         void RefreshUI()
         {
-            if (playerHealthCounter) playerHealthCounter.Show(Mathf.Max(0, playerHealth));
+            if (playerHealthCounter) playerHealthCounter.Show(Mathf.Max(0, playerHealth), startingHealth);
             else if (playerHealthText) playerHealthText.text = Mathf.Max(0, playerHealth).ToString();
-            if (enemyHealthCounter) enemyHealthCounter.Show(Mathf.Max(0, enemyHealth));
+            if (enemyHealthCounter) enemyHealthCounter.Show(Mathf.Max(0, enemyHealth), startingHealth);
             else if (enemyHealthText) enemyHealthText.text = Mathf.Max(0, enemyHealth).ToString();
             if (playerMana) playerMana.Show(mana, manaPerTurn);
             if (enemyMana) enemyMana.Show(enemyManaLeft, manaPerTurn);
@@ -1512,10 +1591,24 @@ namespace CardGame
             enemyGrave.SetLabel($"GRAVE\n({enemyGrave.Count})");
         }
 
+        /// <summary>Something happened: show it on the top line and add it to the battle log.</summary>
         void Log(string message)
+        {
+            Hint(message);
+            if (gameLog) gameLog.Add(message, enemyTurnRunning ? GameLog.Kind.Enemy : GameLog.Kind.Normal);
+        }
+
+        /// <summary>An instruction or "you can't do that": top line only, not the battle log.</summary>
+        void Hint(string message)
         {
             if (logText) logText.text = message;
             Debug.Log("[CardGame] " + message);
+        }
+
+        void LogTurn(string header)
+        {
+            if (gameLog) gameLog.Add(header, GameLog.Kind.Turn);
+            Debug.Log("[CardGame] ---- " + header);
         }
 
         // ================================================================ setup helpers

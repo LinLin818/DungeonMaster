@@ -22,7 +22,7 @@ namespace CardGame.EditorTools
     public static class FieldBoardSetup
     {
         const string BoardPath = "Assets/Art/Sprites/Field/Field_Board.png";
-        const string HpSheetPath = "Assets/Art/Sprites/UI/Counters/Counter_HP_Sheet.png";
+        const string HpSheetPath = "Assets/Art/Sprites/UI/Counters/Counter_HP_Tiers.png";
         const string ManaSheetPath = "Assets/Art/Sprites/UI/Counters/Counter_Mana_Sheet.png";
 
         const float BoardW = 960f, BoardH = 540f, Scale = 2f;
@@ -63,11 +63,13 @@ namespace CardGame.EditorTools
             }
 
             Sprite board = LoadSprites(BoardPath).FirstOrDefault();
-            Sprite[] hp = Enumerable.Range(0, 21).Select(i => Find(HpSheetPath, "Counter_HP_" + i)).ToArray();
+            Sprite[] hp = Enumerable.Range(0, 21).Select(i => Find(HpSheetPath, "Counter_HP_White_" + i)).ToArray();
+            Sprite[] hpYellow = Enumerable.Range(0, 21).Select(i => Find(HpSheetPath, "Counter_HP_Yellow_" + i)).ToArray();
+            Sprite[] hpRed = Enumerable.Range(0, 21).Select(i => Find(HpSheetPath, "Counter_HP_Red_" + i)).ToArray();
             Sprite[] mana = Enumerable.Range(0, 6).Select(i => Find(ManaSheetPath, "Counter_Mana_" + i)).ToArray();
             var missing = new System.Collections.Generic.List<string>();
             if (board == null) missing.Add(BoardPath);
-            if (hp.Any(s => s == null)) missing.Add($"{HpSheetPath}  ({hp.Count(s => s != null)}/21 sprites found)");
+            if (hp.Concat(hpYellow).Concat(hpRed).Any(s => s == null)) missing.Add($"{HpSheetPath}  ({hp.Concat(hpYellow).Concat(hpRed).Count(s => s != null)}/63 sprites found)");
             if (mana.Any(s => s == null)) missing.Add($"{ManaSheetPath}  ({mana.Count(s => s != null)}/6 panels found)");
             if (missing.Count > 0)
             {
@@ -145,8 +147,8 @@ namespace CardGame.EditorTools
             SetupPortrait(gm.playerPortrait, PlayerPortrait);
 
             Undo.RecordObject(gm, "Apply Field Sprites");
-            gm.enemyHealthCounter = SetupHp(c.Find("EnemyHP"), EnemyHpBox, EnemyHpDigits, hp);
-            gm.playerHealthCounter = SetupHp(c.Find("PlayerHP"), PlayerHpBox, PlayerHpDigits, hp);
+            gm.enemyHealthCounter = SetupHp(c.Find("EnemyHP"), EnemyHpBox, EnemyHpDigits, hp, hpYellow, hpRed);
+            gm.playerHealthCounter = SetupHp(c.Find("PlayerHP"), PlayerHpBox, PlayerHpDigits, hp, hpYellow, hpRed);
             if (gm.enemyHealthCounter) gm.enemyHealthText = null;   // old text objects were removed
             if (gm.playerHealthCounter) gm.playerHealthText = null;
 
@@ -213,7 +215,7 @@ namespace CardGame.EditorTools
             DestroyChildren(portrait, null);
         }
 
-        static SpriteCounter SetupHp(Transform root, RectInt box, RectInt digits, Sprite[] frames)
+        static SpriteCounter SetupHp(Transform root, RectInt box, RectInt digits, Sprite[] frames, Sprite[] warningFrames, Sprite[] dangerFrames)
         {
             if (root == null) return null;
             var rt = (RectTransform)root;
@@ -243,6 +245,8 @@ namespace CardGame.EditorTools
             if (counter == null) counter = Undo.AddComponent<SpriteCounter>(root.gameObject);
             counter.image = dImg;
             counter.frames = frames;
+            counter.warningFrames = warningFrames;
+            counter.dangerFrames = dangerFrames;
             counter.fallbackText = null;
             EditorUtility.SetDirty(counter);
             return counter;
