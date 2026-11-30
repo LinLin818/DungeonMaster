@@ -260,7 +260,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrologueStoryController
   chapter: 2
-  nextSceneName: PrologueDungeon
+  nextSceneName: PrologueCardShop
   player: {fileID: 1512284119}
   fadeTransition: {fileID: 1699089292}
   dialoguePanel: {fileID: 817059494}

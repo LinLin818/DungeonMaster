@@ -18,6 +18,9 @@ EditorBuildSettings:
     path: Assets/Scenes/PrologueGuild.unity
     guid: 52a42320726607647b8244ad58183277
   - enabled: 1
+    path: Assets/Scenes/PrologueCardShop.unity
+    guid: a63f2b1ec02943ddb872e83d61970a53
+  - enabled: 1
     path: Assets/Scenes/PrologueDungeon.unity
     guid: 09a14ce369bbf844881c8e240e8e767b
   - enabled: 1

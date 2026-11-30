@@ -116,6 +116,7 @@ namespace CardGame
         int playerTurns, enemyTurns;    // turns started so far
         bool playerGoesFirst, playerTurnActive, busy, gameOver;
         string playerElement, enemyElement;   // deck element for this game (null = whole pool)
+        ProloguePurse prologuePurse;
         CardView selected;              // a card in your hand, or one of your servants on the board
         BoardSlot spellSourceSlot;      // Riptide: the enemy servant picked, waiting for a destination lane
         readonly List<CardView> castViews = new List<CardView>(); // spells shown mid-board / flying to the grave
@@ -129,6 +130,7 @@ namespace CardGame
 
         void Start()
         {
+            prologuePurse = ProloguePurse.TakeBattlePurse();
             playerDeck.Clicked += OnPlayerDeckClicked;
             foreach (BoardSlot s in AllSlots()) s.Clicked += OnSlotClicked;
             AddClickArea(enemyPortrait, OnEnemyPortraitClicked);
@@ -213,9 +215,9 @@ namespace CardGame
             playerGoesFirst = firstTurn == FirstTurn.Player || (firstTurn == FirstTurn.Random && UnityEngine.Random.value < 0.5f);
 
             // Each side plays one element deck (Fill with 1 copy per entry; the list already holds the copies).
-            playerElement = PickElement(playerDeckElement, null);
+            playerElement = prologuePurse?.DeckElement ?? PickElement(playerDeckElement, null);
             enemyElement = PickElement(enemyDeckElement, playerElement);
-            playerDeck.Fill(BuildElementDeck(playerElement), 1);
+            playerDeck.Fill(BuildElementDeck(playerElement, prologuePurse), 1);
             enemyDeck.Fill(BuildElementDeck(enemyElement), 1);
             playerGrave.Clear();
             enemyGrave.Clear();
@@ -241,8 +243,8 @@ namespace CardGame
 
         static bool SameElement(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>copiesPerCard (max 2) of every pool card of this element, shuffled. Null element = whole pool.</summary>
-        List<CardData> BuildElementDeck(string element)
+        /// <summary>Builds a shuffled element deck, applying shop ownership when provided.</summary>
+        List<CardData> BuildElementDeck(string element, ProloguePurse purchases = null)
         {
             int copies = Mathf.Clamp(copiesPerCard, 1, 2);
             var deck = new List<CardData>();
@@ -251,13 +253,14 @@ namespace CardGame
             {
                 if (c == null || !seen.Add(c)) continue; // skip empty and repeated pool entries
                 if (element != null && !SameElement(c.element, element)) continue;
-                for (int i = 0; i < copies; i++) deck.Add(c);
+                int cardCopies = purchases?.PlayerCardCopies(c, copies) ?? copies;
+                for (int i = 0; i < cardCopies; i++) deck.Add(c);
             }
 
-            if (deck.Count == 0)
+            if (deck.Count == 0 && element != null)
             {
                 Debug.LogWarning($"[CardGame] No cards with element '{element}' in the Card Pool; using the whole pool.");
-                return BuildElementDeck(null);
+                return BuildElementDeck(null, purchases);
             }
 
             for (int i = deck.Count - 1; i > 0; i--)
