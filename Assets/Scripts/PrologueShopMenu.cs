@@ -123,6 +123,7 @@ public sealed class PrologueShopMenu
         button.transition = buttonStyle.transition;
         button.colors = buttonStyle.colors;
         button.onClick.AddListener(() => onClick());
+        UIClickSound.Hook(button);
         Label(rect, text, fontSize, buttonLabelStyle, TextAlignmentOptions.Center, .035f, 0, .965f, 1);
         return button;
     }

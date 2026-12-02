@@ -129,7 +129,10 @@ public class PrologueStoryController : MonoBehaviour
         if (dialogueOpen)
         {
             if (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame)
+            {
+                UIClickSound.Play();
                 AdvanceDialogue();
+            }
             return;
         }
 

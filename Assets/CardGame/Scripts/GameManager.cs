@@ -285,6 +285,7 @@ namespace CardGame
             foreach (CardView v in castViews) if (v) Destroy(v.gameObject);
             castViews.Clear();
             busy = false;
+            MusicPlayer.PlaySceneMusic(); // bring the battle music back after a win/loss
             StartGame();
         }
 
@@ -1565,6 +1566,7 @@ namespace CardGame
             Deselect();
             endTurnButton.interactable = false;
             Log(enemyHealth <= 0 ? "You win! Press Restart to play again." : "You lose. Press Restart to try again.");
+            if (enemyHealth > 0) MusicPlayer.PlayDefeat(); // you lost: battle music fades, defeat tune plays
             RefreshUI();
             return true;
         }

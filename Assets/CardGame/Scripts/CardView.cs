@@ -100,6 +100,7 @@ namespace CardGame
         /// <param name="bindToCard">False for a display-only copy (the preview), so card.view keeps pointing at the real card.</param>
         public void Setup(CardInstance card, bool faceUp, Action<CardView> clickHandler, bool bindToCard = true)
         {
+            LoadSounds();
             Card = card;
             if (bindToCard) card.view = this;
             onClick = clickHandler;
@@ -294,13 +295,17 @@ namespace CardGame
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (!IsAnimating) onClick?.Invoke(this);
+            if (IsAnimating || onClick == null) return;
+            PlaySound(selectSound, 0.8f);
+            onClick.Invoke(this);
         }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
             hovered = true;
             if (InHand && !IsAnimating) RestPose();
+            // Swish only for your own face-up hand cards (not the enemy's hidden hand or board cards).
+            if (InHand && IsFaceUp && !IsAnimating) PlaySound(hoverSound, 0.35f);
             HoverChanged?.Invoke(this, true);
         }
 
@@ -367,6 +372,8 @@ namespace CardGame
 
             animCount--;
             RestPose();
+            // Landed on the board (drawing into your hand stays quiet).
+            if (!InHand) PlaySound(placeSound, 0.9f);
         }
 
         /// <summary>Quick lunge toward a target and back. Yield on it from a coroutine.</summary>
@@ -435,6 +442,20 @@ namespace CardGame
             onArrive?.Invoke();
             Destroy(gameObject);
         }
+
+        // ---------------------------------------------------------------- sounds
+
+        // Loaded from any Resources folder: card_select, card_hover, card_place
+        static AudioClip selectSound, hoverSound, placeSound;
+
+        static void LoadSounds()
+        {
+            if (selectSound == null) selectSound = Resources.Load<AudioClip>("card_select");
+            if (hoverSound == null) hoverSound = Resources.Load<AudioClip>("card_hover");
+            if (placeSound == null) placeSound = Resources.Load<AudioClip>("card_place");
+        }
+
+        static void PlaySound(AudioClip clip, float volume) => UIClickSound.PlayClip(clip, volume);
 
         // ---------------------------------------------------------------- helpers
 
