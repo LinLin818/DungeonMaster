@@ -268,6 +268,9 @@ MonoBehaviour:
   bodyText: {fileID: 861695805}
   objectiveText: {fileID: 1451650193}
   merchant: {fileID: 1252316936}
+  burgerSprite: {fileID: 420736195042010003, guid: 74c31afd9bde4a10ac7582a9615be6f3, type: 3}
+  pastaSprite: {fileID: 420736195042020001, guid: c06de9a5b94343499217fd5db48a5203, type: 3}
+  steakSprite: {fileID: 420736195042020002, guid: c06de9a5b94343499217fd5db48a5203, type: 3}
 --- !u!4 &237602228
 Transform:
   m_ObjectHideFlags: 0

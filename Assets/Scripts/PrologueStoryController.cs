@@ -42,12 +42,24 @@ public class PrologueStoryController : MonoBehaviour
     [SerializeField] TMP_Text objectiveText;
     [SerializeField] Transform merchant;
     [SerializeField] CardListing[] cardStock;
+    [SerializeField] StarterDeckOption[] starterDecks;
+    [SerializeField] Sprite burgerSprite;
+    [SerializeField] Sprite pastaSprite;
+    [SerializeField] Sprite steakSprite;
 
     [Serializable]
     struct CardListing
     {
         public CardData card;
         [Min(1)] public int price;
+    }
+
+    [Serializable]
+    struct StarterDeckOption
+    {
+        public CardData[] cards;
+        public string description;
+        public CardData Preview => cards is { Length: > 0 } ? cards[0] : null;
     }
 
     readonly List<DialogueLine> activeLines = new();
@@ -57,6 +69,8 @@ public class PrologueStoryController : MonoBehaviour
     bool conversationPlayed;
     bool completeAfterDialogue;
     bool loadAfterDialogue;
+    bool starterIntroPlayed;
+    Action dialogueFinished;
     Button continueButton;
     PrologueShopMenu shopMenu;
     TMP_Text merchantSign;
@@ -85,33 +99,27 @@ public class PrologueStoryController : MonoBehaviour
                 });
                 break;
             case Chapter.BurgerShop:
-                objectiveText.text = "GOAL: ASK THE WORKER FOR A BURGER";
+                chapterComplete = Purse.GuildRegistered;
+                UpdateMealObjective();
                 CreateShop("BURGER SHOP", new PrologueShopMenu.Offer[]
                 {
-                    new("Bread Roll", "Fresh from the oven", 2),
-                    new("Fries", "Crispy and salted", 3),
-                    new("Burger", "The house special", 5)
+                    new(PrologueMeal.Burger, burgerSprite),
+                    new(PrologueMeal.Pasta, pastaSprite),
+                    new(PrologueMeal.Steak, steakSprite)
                 });
                 break;
             case Chapter.Guild:
-                objectiveText.text = "GOAL: APPLY FOR WORK AT THE GUILD";
+                chapterComplete = Purse.GuildRegistered;
+                objectiveText.text = chapterComplete
+                    ? "GUILD CLERK [E]  |  FOOD SHOP WEST"
+                    : "GOAL: APPLY FOR WORK AT THE GUILD";
                 break;
             case Chapter.CardShop:
-                chapterComplete = true;
-                objectiveText.text = "GOAL: HEAD EAST TO THE TOWER";
-                var offers = new List<PrologueShopMenu.Offer>();
-                var catalog = new List<CardData>();
-                foreach (CardListing listing in cardStock)
-                {
-                    CardData card = listing.card;
-                    if (card != null)
-                    {
-                        offers.Add(new(card.cardName, $"{card.element} {card.type}  /  {card.cost} mana", listing.price, card));
-                        catalog.Add(card);
-                    }
-                }
-                Purse.SetShopCatalog(catalog);
-                CreateShop("TOWER CARD SHOP", offers);
+                chapterComplete = Purse.HasStarterDeck;
+                objectiveText.text = chapterComplete
+                    ? "GOAL: HEAD EAST TO THE TOWER"
+                    : "GOAL: GET A STARTER DECK FROM THE CARD MERCHANT [E]";
+                CreateCardShop();
                 CreateMerchantSign();
                 break;
             case Chapter.Dungeon:
@@ -133,6 +141,12 @@ public class PrologueStoryController : MonoBehaviour
                 UIClickSound.Play();
                 AdvanceDialogue();
             }
+            return;
+        }
+
+        if (chapter == Chapter.Guild && chapterComplete && NearMerchant && keyboard.eKey.wasPressedThisFrame)
+        {
+            RedeemMobDrops();
             return;
         }
 
@@ -162,6 +176,8 @@ public class PrologueStoryController : MonoBehaviour
                 OpenShop();
                 return true;
             case Chapter.Guild:
+                if (chapterComplete)
+                    return false;
                 completeAfterDialogue = true;
                 BeginDialogue(new[]
                 {
@@ -196,10 +212,29 @@ public class PrologueStoryController : MonoBehaviour
             return;
         }
 
-        string reminder = chapter == Chapter.BurgerShop
-            ? "I should ask the worker about that burger first."
-            : "I should talk to the guild clerk first.";
+        string reminder = chapter switch
+        {
+            Chapter.BurgerShop => "I should ask the worker about that burger first.",
+            Chapter.CardShop => "I need to talk to the card merchant and get a deck before entering the tower.",
+            _ => "I should talk to the guild clerk first."
+        };
         BeginDialogue(new[] { new DialogueLine("YOU", reminder) });
+    }
+
+    public void TryReturnToFoodShop()
+    {
+        if (chapter == Chapter.Guild && chapterComplete && !dialogueOpen)
+            fadeTransition.LoadScene("PrologueBurgerShop");
+    }
+
+    void RedeemMobDrops()
+    {
+        int drops = Purse.MobDrops;
+        int gold = Purse.RedeemMobDrops();
+        string message = drops == 0
+            ? $"Bring me mob drops from the tower. I'll pay {ProloguePurse.GoldPerDrop} gold each."
+            : $"I counted {drops} {(drops == 1 ? "drop" : "drops")}. Here's {gold} gold. You have {Purse.Gold} gold now.";
+        BeginDialogue(new[] { new DialogueLine("GUILD CLERK", message) });
     }
 
     public void AdvanceDialogue()
@@ -232,12 +267,55 @@ public class PrologueStoryController : MonoBehaviour
             Purse.PrepareBattle();
             fadeTransition.LoadScene(nextSceneName);
         }
+
+        Action finished = dialogueFinished;
+        dialogueFinished = null;
+        finished?.Invoke();
     }
 
-    void CreateShop(string title, IReadOnlyList<PrologueShopMenu.Offer> offers)
+    void CreateShop(string title, IReadOnlyList<PrologueShopMenu.Offer> offers,
+        Action<PrologueShopMenu.Offer> onSelect = null)
     {
         shopMenu = new PrologueShopMenu(dialoguePanel, speakerText, bodyText, continueButton, title, offers,
-            chapter == Chapter.CardShop, CloseShop, BuyOffer);
+            chapter == Chapter.CardShop, CloseShop, onSelect ?? BuyOffer);
+    }
+
+    void CreateCardShop()
+    {
+        var offers = new List<PrologueShopMenu.Offer>();
+        if (!Purse.HasStarterDeck)
+        {
+            foreach (StarterDeckOption deck in starterDecks)
+            {
+                CardData preview = deck.Preview;
+                if (preview == null)
+                    continue;
+                offers.Add(new($"{preview.element} Deck", deck.description, 0, preview));
+            }
+            CreateShop("CHOOSE A STARTER DECK", offers, ChooseStarterDeck);
+            return;
+        }
+
+        foreach (CardListing listing in cardStock)
+        {
+            CardData card = listing.card;
+            if (card != null && card.element == Purse.DeckElement)
+                offers.Add(new(card.cardName, $"{card.type}  /  {card.cost} mana", listing.price, card));
+        }
+        CreateShop("TOWER CARD SHOP", offers);
+    }
+
+    void ChooseStarterDeck(PrologueShopMenu.Offer offer)
+    {
+        StarterDeckOption choice = Array.Find(starterDecks, deck => deck.Preview == offer.Card);
+        if (choice.cards == null || !Purse.GiveStarterDeck(choice.cards))
+            return;
+
+        chapterComplete = true;
+        objectiveText.text = "GOAL: HEAD EAST TO THE TOWER";
+        shopMenu.Remove();
+        CreateCardShop();
+        OpenShop();
     }
 
     void CreateMerchantSign()
@@ -265,7 +343,7 @@ public class PrologueStoryController : MonoBehaviour
             return;
 
         RectTransform rect = merchantSign.rectTransform;
-        rect.gameObject.SetActive(!ShopOpen);
+        rect.gameObject.SetActive(!ShopOpen && !dialogueOpen);
         var parent = (RectTransform)rect.parent;
         Vector3 screen = sceneCamera.WorldToScreenPoint(merchant.position + Vector3.up * 2.6f);
         RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, null, out Vector2 position);
@@ -277,9 +355,27 @@ public class PrologueStoryController : MonoBehaviour
 
     void OpenShop()
     {
+        if (chapter == Chapter.CardShop && !Purse.HasStarterDeck && !starterIntroPlayed)
+        {
+            starterIntroPlayed = true;
+            BeginDialogue(new[]
+            {
+                new DialogueLine("CARD MERCHANT", "Are you entering the dungeon?"),
+                new DialogueLine("YOU", "Yup."),
+                new DialogueLine("CARD MERCHANT", "Then you have a deck, right?"),
+                new DialogueLine("YOU", "Nope."),
+                new DialogueLine("CARD MERCHANT", "Have a free starter deck. You'll die if you go in empty-handed.")
+            }, OpenShop);
+            return;
+        }
+
         string message = chapter == Chapter.BurgerShop
-            ? "See what the worker has on the menu."
-            : "Buy cards to unlock them for their element deck. Your purchase equips that deck.";
+            ? Purse.QueuedMeal == PrologueMeal.None
+                ? "One meal buff for your next battle. A new meal replaces it."
+                : $"{MealBuff.For(Purse.QueuedMeal).Name} ready for your next battle. Buying another meal replaces it."
+            : Purse.HasStarterDeck
+                ? $"Your {Purse.DeckElement} deck has {Purse.DeckSize} cards. Purchases go straight into your deck."
+                : "Pick one free 12-card deck. You'll use it for the rest of this run.";
         shopMenu.Refresh(Purse, message);
         shopMenu.SetOpen(true);
         player.SetMovementEnabled(false);
@@ -308,42 +404,80 @@ public class PrologueStoryController : MonoBehaviour
     {
         CardData card = offer.Card;
         string message;
-        if (card != null && Purse.Owns(card))
+        if (card != null && Purse.TryBuyCard(card, offer.Price))
         {
-            Purse.SelectDeck(card);
-            message = $"{Purse.DeckElement} deck equipped.";
+            message = $"{offer.Name} added to your {Purse.DeckElement} deck ({Purse.DeckSize} cards).";
         }
-        else if (card != null && Purse.TryBuyCard(card, offer.Price))
-        {
-            message = $"{offer.Name} added to your {Purse.DeckElement} deck.";
-        }
-        else if (card == null && Purse.TrySpend(offer.Price))
+        else if (card == null && Purse.TryBuyMeal(offer.Food, out bool completedGoal))
         {
             CompleteChapter();
-            message = $"You bought {offer.Name}. Head east to the guild when you're ready.";
+            if (completedGoal)
+            {
+                ShowMealMilestone(offer);
+                return;
+            }
+            message = $"{offer.Name} ready for your next battle. {offer.Details}.";
         }
         else
         {
-            message = $"You need {offer.Price - Purse.Gold} more gold for {offer.Name}.";
+            message = Purse.MealRequirement(offer.Food) ??
+                $"You need {offer.Price - Purse.Gold} more gold for {offer.Name}.";
         }
 
         shopMenu.Refresh(Purse, message);
     }
 
+    void ShowMealMilestone(PrologueShopMenu.Offer offer)
+    {
+        shopMenu.SetOpen(false);
+        var lines = new List<DialogueLine>
+        {
+            new("BURGER WORKER", $"Here's your {offer.Name.ToLowerInvariant()}!"),
+            new("YOU", $"{offer.Details} for my next battle.")
+        };
+        if (Purse.NextMealGoal != PrologueMeal.None)
+        {
+            MealBuff next = MealBuff.For(Purse.NextMealGoal);
+            lines.Add(new("BURGER WORKER", $"Would you like to try our {next.Name.ToLowerInvariant()}? It's {next.Price} gold."));
+            if (Purse.Gold < next.Price)
+                lines.Add(new("YOU", "That's too expensive for me right now. I'll come back after another trip to the tower."));
+        }
+        BeginDialogue(lines);
+    }
+
+    void UpdateMealObjective()
+    {
+        objectiveText.text = Purse.NextMealGoal switch
+        {
+            PrologueMeal.None => "GOAL COMPLETE: TRY EVERY SPECIAL",
+            PrologueMeal.Burger when !Purse.GuildRegistered => chapterComplete
+                ? "GOAL: GO EAST TO THE GUILD"
+                : "GOAL: ASK THE WORKER FOR A BURGER",
+            _ => $"GOAL: TRY THE {MealBuff.For(Purse.NextMealGoal).Name.ToUpperInvariant()}"
+        };
+    }
+
     void CompleteChapter()
     {
         chapterComplete = true;
+        if (chapter == Chapter.Guild)
+            Purse.RegisterWithGuild();
+        if (chapter == Chapter.BurgerShop)
+        {
+            UpdateMealObjective();
+            return;
+        }
         objectiveText.text = chapter switch
         {
             Chapter.Home => "GOAL: GO EAST TO THE BURGER SHOP",
-            Chapter.BurgerShop => "GOAL: GO EAST TO THE GUILD",
             Chapter.Guild => "GOAL: GO EAST TO THE DUNGEON",
             _ => objectiveText.text
         };
     }
 
-    void BeginDialogue(IEnumerable<DialogueLine> lines)
+    void BeginDialogue(IEnumerable<DialogueLine> lines, Action onFinished = null)
     {
+        dialogueFinished = onFinished;
         activeLines.Clear();
         activeLines.AddRange(lines);
         lineIndex = 0;

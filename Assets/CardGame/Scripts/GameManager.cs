@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace CardGame
@@ -93,6 +94,7 @@ namespace CardGame
         public TMP_Text logText;
         public Button endTurnButton;
         public Button restartButton;
+        [SerializeField] Button returnToGuildButton;
 
         [Header("Rules")]
         [Range(10, 20)] public int startingHealth = 10;
@@ -117,6 +119,9 @@ namespace CardGame
         bool playerGoesFirst, playerTurnActive, busy, gameOver;
         string playerElement, enemyElement;   // deck element for this game (null = whole pool)
         ProloguePurse prologuePurse;
+        MealBuff mealBuff;
+        int PlayerMaxHealth => startingHealth + mealBuff.MaxHealth;
+        int PlayerManaLimit => manaPerTurn + mealBuff.ExtraManaPerTurn;
         CardView selected;              // a card in your hand, or one of your servants on the board
         BoardSlot spellSourceSlot;      // Riptide: the enemy servant picked, waiting for a destination lane
         readonly List<CardView> castViews = new List<CardView>(); // spells shown mid-board / flying to the grave
@@ -136,6 +141,8 @@ namespace CardGame
             AddClickArea(enemyPortrait, OnEnemyPortraitClicked);
             endTurnButton.onClick.AddListener(OnEndTurnPressed);
             if (restartButton) restartButton.onClick.AddListener(Restart);
+            if (returnToGuildButton)
+                returnToGuildButton.onClick.AddListener(() => SceneManager.LoadScene("PrologueGuild"));
 
             // Card back art for face-down cards and the deck piles.
             CardView.BackSprite = cardBackSprite;
@@ -205,19 +212,24 @@ namespace CardGame
             selected = null;
             spellSourceSlot = null;
             choosingAllyFor = chosenAllySlot = null;
-            playerHealth = enemyHealth = startingHealth;
+            mealBuff = prologuePurse?.TakeMealBuff() ?? default;
+            playerHealth = PlayerMaxHealth;
+            enemyHealth = startingHealth;
             mana = enemyManaLeft = 0;
             playerTurns = enemyTurns = 0;
             gameOver = false;
+            if (returnToGuildButton) returnToGuildButton.gameObject.SetActive(false);
             playerTurnActive = false;
             enemyTurnRunning = false;
             if (gameLog) gameLog.Clear();
+            if (mealBuff.Name != null) Log($"{mealBuff.Name} buff: {mealBuff.Description}.");
             playerGoesFirst = firstTurn == FirstTurn.Player || (firstTurn == FirstTurn.Random && UnityEngine.Random.value < 0.5f);
 
-            // Each side plays one element deck (Fill with 1 copy per entry; the list already holds the copies).
-            playerElement = prologuePurse?.DeckElement ?? PickElement(playerDeckElement, null);
+            // Campaign battles use the merchant's deck and purchases. Standalone battles use the normal element pool.
+            bool useStarterDeck = prologuePurse?.HasStarterDeck == true;
+            playerElement = useStarterDeck ? prologuePurse.DeckElement : PickElement(playerDeckElement, null);
             enemyElement = PickElement(enemyDeckElement, playerElement);
-            playerDeck.Fill(BuildElementDeck(playerElement, prologuePurse), 1);
+            playerDeck.Fill(useStarterDeck ? prologuePurse.BuildPlayerDeck() : BuildElementDeck(playerElement), 1);
             enemyDeck.Fill(BuildElementDeck(enemyElement), 1);
             playerGrave.Clear();
             enemyGrave.Clear();
@@ -243,8 +255,8 @@ namespace CardGame
 
         static bool SameElement(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>Builds a shuffled element deck, applying shop ownership when provided.</summary>
-        List<CardData> BuildElementDeck(string element, ProloguePurse purchases = null)
+        /// <summary>Builds a shuffled deck from the card pool for this element.</summary>
+        List<CardData> BuildElementDeck(string element)
         {
             int copies = Mathf.Clamp(copiesPerCard, 1, 2);
             var deck = new List<CardData>();
@@ -253,14 +265,13 @@ namespace CardGame
             {
                 if (c == null || !seen.Add(c)) continue; // skip empty and repeated pool entries
                 if (element != null && !SameElement(c.element, element)) continue;
-                int cardCopies = purchases?.PlayerCardCopies(c, copies) ?? copies;
-                for (int i = 0; i < cardCopies; i++) deck.Add(c);
+                for (int i = 0; i < copies; i++) deck.Add(c);
             }
 
             if (deck.Count == 0 && element != null)
             {
                 Debug.LogWarning($"[CardGame] No cards with element '{element}' in the Card Pool; using the whole pool.");
-                return BuildElementDeck(null, purchases);
+                return BuildElementDeck(null);
             }
 
             for (int i = deck.Count - 1; i > 0; i--)
@@ -330,7 +341,13 @@ namespace CardGame
                 yield return PlayerDraw(handSize);
             }
 
-            mana = manaPerTurn;
+            mana = PlayerManaLimit;
+            if (mealBuff.HealthRegen > 0 && playerHealth < PlayerMaxHealth)
+            {
+                int healed = Mathf.Min(mealBuff.HealthRegen, PlayerMaxHealth - playerHealth);
+                playerHealth += healed;
+                Log($"{mealBuff.Name} restored {healed} HP.");
+            }
             StartOwnTurn(playerServantSlots);
 
             busy = false;
@@ -1334,7 +1351,14 @@ namespace CardGame
                 if (dead.Count == 0) return;
 
                 foreach (var (slot, card) in dead)
+                {
+                    if (!slot.isPlayerSide && prologuePurse != null)
+                    {
+                        prologuePurse.CollectMobDrop();
+                        Log($"Collected a mob drop from {card.data.cardName}.");
+                    }
                     SendToGrave(slot, slot.isPlayerSide ? playerGrave : enemyGrave);
+                }
 
                 foreach (var (slot, card) in dead)
                     if (card.data.whenSlain != ServantAbility.None)
@@ -1566,6 +1590,12 @@ namespace CardGame
             Deselect();
             endTurnButton.interactable = false;
             Log(enemyHealth <= 0 ? "You win! Press Restart to play again." : "You lose. Press Restart to try again.");
+            if (prologuePurse != null && returnToGuildButton)
+            {
+                returnToGuildButton.gameObject.SetActive(true);
+                if (prologuePurse.MobDrops > 0)
+                    Log($"Return to the guild to redeem your {prologuePurse.MobDrops} mob drops.");
+            }
             if (enemyHealth > 0) MusicPlayer.PlayDefeat(); // you lost: battle music fades, defeat tune plays
             RefreshUI();
             return true;
@@ -1575,11 +1605,11 @@ namespace CardGame
 
         void RefreshUI()
         {
-            if (playerHealthCounter) playerHealthCounter.Show(Mathf.Max(0, playerHealth), startingHealth);
+            if (playerHealthCounter) playerHealthCounter.Show(Mathf.Max(0, playerHealth), PlayerMaxHealth);
             else if (playerHealthText) playerHealthText.text = Mathf.Max(0, playerHealth).ToString();
             if (enemyHealthCounter) enemyHealthCounter.Show(Mathf.Max(0, enemyHealth), startingHealth);
             else if (enemyHealthText) enemyHealthText.text = Mathf.Max(0, enemyHealth).ToString();
-            if (playerMana) playerMana.Show(mana, manaPerTurn);
+            if (playerMana) playerMana.Show(mana, PlayerManaLimit);
             if (enemyMana) enemyMana.Show(enemyManaLeft, manaPerTurn);
             if (enemyHandText) enemyHandText.text = $"HAND {enemyHand.Count}";
 

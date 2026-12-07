@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,6 +15,7 @@ namespace CardGame
         public Image panel;
         [Tooltip("panelSprites[i] is the panel showing i mana available (Counter_Mana_0 ... Counter_Mana_5).")]
         public Sprite[] panelSprites;
+        [SerializeField] TMP_Text expandedManaText;
 
         [Header("Gem mode")]
         public Image[] gems;
@@ -25,6 +27,17 @@ namespace CardGame
         {
             if (panel && panelSprites != null && panelSprites.Length > 0)
             {
+                if (expandedManaText)
+                {
+                    bool expanded = max >= panelSprites.Length;
+                    panel.enabled = !expanded;
+                    expandedManaText.gameObject.SetActive(expanded);
+                    if (expanded)
+                    {
+                        expandedManaText.text = $"MANA {current}/{max}";
+                        return;
+                    }
+                }
                 Sprite s = panelSprites[Mathf.Clamp(current, 0, panelSprites.Length - 1)];
                 if (s) panel.sprite = s;
                 return;

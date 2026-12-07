@@ -14,13 +14,22 @@ public sealed class PrologueShopMenu
         public readonly string Details;
         public readonly int Price;
         public readonly CardData Card;
+        public readonly Sprite FoodSprite;
+        public readonly PrologueMeal Food;
 
-        public Offer(string name, string details, int price, CardData card = null)
+        public Offer(string name, string details, int price, CardData card = null, Sprite foodSprite = null)
         {
             Name = name;
             Details = details;
             Price = price;
             Card = card;
+            FoodSprite = foodSprite;
+        }
+
+        public Offer(PrologueMeal food, Sprite sprite)
+            : this(MealBuff.For(food).Name, MealBuff.For(food).Description, MealBuff.For(food).Price, foodSprite: sprite)
+        {
+            Food = food;
         }
     }
 
@@ -76,20 +85,41 @@ public sealed class PrologueShopMenu
                 new Vector2(x, top - rowHeight + .02f), new Vector2(x + .875f / columns, top));
             Fill(tile, tileColor);
 
+            bool starterChoice = offer.Card != null && offer.Price == 0;
             if (cardShop)
             {
                 CardData card = offer.Card;
                 Sprite cardFace = card.baseSprite != null ? card.baseSprite : card.artwork;
-                RectTransform picture = Box(tile, "Card Preview", new Vector2(.02f, .04f), new Vector2(.30f, .96f));
+                RectTransform picture = starterChoice
+                    ? Box(tile, "Card Preview", new Vector2(.17f, .35f), new Vector2(.83f, .81f))
+                    : Box(tile, "Card Preview", new Vector2(.02f, .04f), new Vector2(.30f, .96f));
                 Image image = Fill(picture, cardFace != null ? Color.white : card.artColor);
                 image.sprite = cardFace;
                 image.preserveAspect = true;
                 image.raycastTarget = false;
             }
-            float textLeft = cardShop ? .32f : .07f;
-            Label(tile, offer.Name, 19, speakerStyle, TextAlignmentOptions.Left, textLeft, .62f, .97f, .96f);
-            Label(tile, offer.Details, 14, dialogueStyle, TextAlignmentOptions.Left, textLeft, .39f, .97f, .61f);
-            buttons[i] = MakeButton(tile, "", textLeft, .07f, .95f, .34f, 15, () => onBuy(offer));
+            else if (offer.FoodSprite != null)
+            {
+                RectTransform picture = Box(tile, "Food Preview", new Vector2(.03f, .39f), new Vector2(.32f, .95f));
+                Image image = Fill(picture, Color.white);
+                image.sprite = offer.FoodSprite;
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+            }
+            if (starterChoice)
+            {
+                Label(tile, offer.Name, 22, speakerStyle, TextAlignmentOptions.Center, .05f, .82f, .95f, .97f);
+                Label(tile, offer.Details, 16, dialogueStyle, TextAlignmentOptions.Center, .05f, .19f, .95f, .34f);
+                buttons[i] = MakeButton(tile, "", .10f, .045f, .90f, .17f, 17, () => onBuy(offer));
+            }
+            else
+            {
+                float textLeft = cardShop ? .32f : offer.FoodSprite != null ? .35f : .07f;
+                Label(tile, offer.Name, 19, speakerStyle, TextAlignmentOptions.Left, textLeft, .62f, .97f, .96f);
+                TMP_Text detail = Label(tile, offer.Details, 14, dialogueStyle, TextAlignmentOptions.Left, textLeft, .38f, .97f, .62f);
+                if (!cardShop) detail.textWrappingMode = TextWrappingModes.Normal;
+                buttons[i] = MakeButton(tile, "", cardShop ? textLeft : .07f, .07f, .95f, .34f, 15, () => onBuy(offer));
+            }
             prices[i] = buttons[i].GetComponentInChildren<TMP_Text>();
         }
 
@@ -98,6 +128,12 @@ public sealed class PrologueShopMenu
 
     public void SetOpen(bool open) => root.gameObject.SetActive(open);
 
+    public void Remove()
+    {
+        SetOpen(false);
+        UnityEngine.Object.Destroy(root.gameObject);
+    }
+
     public void Refresh(ProloguePurse purse, string message)
     {
         wallet.text = $"{purse.Gold} gold";
@@ -105,10 +141,17 @@ public sealed class PrologueShopMenu
         for (int i = 0; i < offers.Count; i++)
         {
             Offer offer = offers[i];
-            bool owned = offer.Card != null && purse.Owns(offer.Card);
-            bool selected = owned && string.Equals(purse.DeckElement, offer.Card.element, StringComparison.OrdinalIgnoreCase);
-            prices[i].text = owned ? (selected ? "Equipped" : "Use deck") : $"Buy - {offer.Price} gold";
-            buttons[i].interactable = !selected;
+            if (offer.Card != null && offer.Price == 0)
+            {
+                prices[i].text = "Choose - Free";
+                continue;
+            }
+            int owned = offer.Card != null ? purse.CardCopies(offer.Card) : 0;
+            bool full = owned >= ProloguePurse.MaxCardCopies;
+            string requirement = purse.MealRequirement(offer.Food);
+            string buy = owned == 1 ? "Buy 2nd copy" : "Buy";
+            prices[i].text = requirement ?? (full ? "Owned 2/2" : $"{buy} - {offer.Price} gold");
+            buttons[i].interactable = !full && requirement == null;
         }
     }
 
