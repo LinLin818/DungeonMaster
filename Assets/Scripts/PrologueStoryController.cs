@@ -261,13 +261,23 @@ public class PrologueStoryController : MonoBehaviour
             CompleteChapter();
         }
 
-        if (loadAfterDialogue)
+                if (loadAfterDialogue)
         {
-            player.SetMovementEnabled(false);
-            Purse.PrepareBattle();
-            fadeTransition.LoadScene(nextSceneName);
+            // Open the level map instead of going straight to the battle
+            MapScreen map = FindFirstObjectByType<MapScreen>();
+            if (map != null)
+            {
+                loadAfterDialogue = false;
+                map.OpenMap();
+            }
+            else
+            {
+                // No map in this scene: old behaviour, straight to the battle
+                player.SetMovementEnabled(false);
+                Purse.PrepareBattle();
+                fadeTransition.LoadScene(nextSceneName);
+            }
         }
-
         Action finished = dialogueFinished;
         dialogueFinished = null;
         finished?.Invoke();
