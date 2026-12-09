@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -160,6 +161,20 @@ namespace CardGame
         }
 
         void OnDestroy() => CardView.HoverChanged -= OnCardHover;
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // TEST CHEAT: press F9 during a battle to win instantly
+        void Update()
+        {
+            if (gameOver || Keyboard.current == null) return;
+            if (Keyboard.current.f9Key.wasPressedThisFrame)
+            {
+                enemyHealth = 0;
+                Log("[Cheat] Enemy defeated.");
+                CheckGameOver();
+            }
+        }
+#endif
 
         void OnCardHover(CardView view, bool entered)
         {
@@ -1589,16 +1604,40 @@ namespace CardGame
             playerTurnActive = false;
             Deselect();
             endTurnButton.interactable = false;
-            Log(enemyHealth <= 0 ? "You win! Press Restart to play again." : "You lose. Press Restart to try again.");
-            if (prologuePurse != null && returnToGuildButton)
+            bool wonFromMap = enemyHealth <= 0 && LevelProgress.CurrentLevel >= 0;
+            if (wonFromMap)
             {
-                returnToGuildButton.gameObject.SetActive(true);
-                if (prologuePurse.MobDrops > 0)
-                    Log($"Return to the guild to redeem your {prologuePurse.MobDrops} mob drops.");
+                // Won a battle started from the dungeon map: unlock the next level and go back
+                int reward = ProloguePurse.LevelReward(LevelProgress.CurrentLevel);
+                ProloguePurse.Current.EarnGold(reward);
+                LevelProgress.CompleteCurrentLevel();
+                Log($"You win! +{reward} gold (you have {ProloguePurse.Current.Gold}). Next dungeon level unlocked. Returning to the dungeon...");
+                StartCoroutine(ReturnToDungeonAfterWin());
+            }
+            else
+            {
+                Log(enemyHealth <= 0 ? "You win! Press Restart to play again." : "You lose. Press Restart to try again.");
+                if (prologuePurse != null && returnToGuildButton)
+                {
+                    returnToGuildButton.gameObject.SetActive(true);
+                    if (prologuePurse.MobDrops > 0)
+                        Log($"Return to the guild to redeem your {prologuePurse.MobDrops} mob drops.");
+                }
             }
             if (enemyHealth > 0) MusicPlayer.PlayDefeat(); // you lost: battle music fades, defeat tune plays
             RefreshUI();
             return true;
+        }
+
+        /// <summary>After a map battle is won: short pause, then back to PrologueDungeon with the map open.</summary>
+        IEnumerator ReturnToDungeonAfterWin()
+        {
+            if (restartButton) restartButton.interactable = false;
+            yield return new WaitForSeconds(2.5f);
+            LevelProgress.ReturningFromBattle = true; // MapScreen opens the map so the pin hops forward
+            SceneFadeTransition fade = FindFirstObjectByType<SceneFadeTransition>();
+            if (fade != null) fade.LoadScene("PrologueDungeon");
+            else SceneManager.LoadScene("PrologueDungeon");
         }
 
         // ================================================================ UI

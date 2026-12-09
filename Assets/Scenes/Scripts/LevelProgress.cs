@@ -38,7 +38,16 @@ public static class LevelProgress
             return;
         }
         CurrentLevel = levelIndex;
-        SceneManager.LoadScene(battleSceneName);
+
+        // Hand the player's deck and meal buff to the battle (same as the old dungeon door did)
+        ProloguePurse.Current.PrepareBattle();
+
+        // Use the black-screen fade if the scene has one
+        SceneFadeTransition fade = Object.FindFirstObjectByType<SceneFadeTransition>();
+        if (fade != null)
+            fade.LoadScene(battleSceneName);
+        else
+            SceneManager.LoadScene(battleSceneName);
     }
 
     // Called when the battle is won: unlocks the next level

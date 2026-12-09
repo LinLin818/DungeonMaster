@@ -59,6 +59,14 @@ public sealed class ProloguePurse
 
     public void CollectMobDrop() => MobDrops++;
 
+    /// <summary>Gold for beating a dungeon map level: 5 for level 1, +2 for each level after it.</summary>
+    public static int LevelReward(int levelIndex) => 5 + 2 * Mathf.Max(0, levelIndex);
+
+    public void EarnGold(int amount)
+    {
+        if (amount > 0) Gold += amount;
+    }
+
     public int RedeemMobDrops()
     {
         int payout = MobDrops * GoldPerDrop;
