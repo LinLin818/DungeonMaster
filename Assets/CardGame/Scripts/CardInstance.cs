@@ -6,6 +6,11 @@ namespace CardGame
     /// </summary>
     public class CardInstance
     {
+        /// <summary>TORRENT leaves a counter; a servant with this many counters is washed away (destroyed).</summary>
+        public const int TorrentCountersToDestroy = 2;
+        /// <summary>OVERGROW stops growing after this much extra HP.</summary>
+        public const int MaxOvergrowth = 3;
+
         public readonly CardData data;
         public int attack;
         public int health;
@@ -30,6 +35,10 @@ namespace CardGame
         public bool hasOvergrow;
         /// <summary>Bubble Shield: the next damage it would take is prevented.</summary>
         public bool shielded;
+        /// <summary>TORRENT counters on it (Water). Reaching TorrentCountersToDestroy destroys it.</summary>
+        public int torrentCounters;
+        /// <summary>HP gained from OVERGROW so far (stops at MaxOvergrowth).</summary>
+        public int overgrowth;
         /// <summary>TORRENT / Entangle land on its owner's next turn.</summary>
         public bool torrentPending, entanglePending;
 
@@ -65,6 +74,29 @@ namespace CardGame
             hasOvergrow = data.overgrow;
             shielded = false;
             torrentPending = entanglePending = false;
+            torrentCounters = overgrowth = 0;
+        }
+
+        /// <summary>OVERGROW: +1 HP (and max HP), until it has grown MaxOvergrowth. Returns true if it grew.</summary>
+        public bool Grow()
+        {
+            if (!hasOvergrow || overgrowth >= MaxOvergrowth) return false;
+            GainHealth(1);
+            overgrowth++;
+            return true;
+        }
+
+        /// <summary>
+        /// TORRENT: can't attack on its next turn, and gets a counter. Returns true if that was the
+        /// counter that washes it away (it is then dead; the caller resolves deaths).
+        /// </summary>
+        public bool HitWithTorrent()
+        {
+            torrentPending = true;
+            torrentCounters++;
+            if (torrentCounters < TorrentCountersToDestroy) return false;
+            health = 0;
+            return true;
         }
 
         /// <summary>Start of its owner's turn: clear per-turn flags and apply TORRENT / Entangle.</summary>

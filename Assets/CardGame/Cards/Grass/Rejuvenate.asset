@@ -19,7 +19,7 @@ MonoBehaviour:
   baseSprite: {fileID: -2048276438621909, guid: c7138ab01bc35c54fbbfc3887eae2a97, type: 3}
   artwork: {fileID: 0}
   artColor: {r: 1, g: 1, b: 1, a: 1}
-  cost: 2
+  cost: 3
   attack: 0
   health: 1
   blaze: 0

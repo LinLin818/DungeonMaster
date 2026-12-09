@@ -43,7 +43,7 @@ namespace CardGame.EditorTools
         static readonly RectInt PlayerHpDigits = new RectInt(245, 309, 28, 11);
         static readonly RectInt EnemyHandCount = new RectInt(293, 148, 60, 12);
 
-        static readonly Color MarginColor = new Color32(30, 26, 34, 255); // board's outer background
+        static readonly Color MarginColor = new Color32(24, 13, 36, 255); // night sky at the top of the board
         static readonly Color Clear = new Color(1f, 1f, 1f, 0f);
 
         [MenuItem("Tools/Card Game/Apply Field Sprites")]
@@ -161,8 +161,9 @@ namespace CardGame.EditorTools
             Place(gm.logText ? (RectTransform)gm.logText.transform : null, new Vector2(0f, 434f), new Vector2(1100f, 40f));
             Place(gm.playerHand, new Vector2(0f, -434f), new Vector2(660f, 180f)); // 5 cards
             Place(c.Find("HandLabel") as RectTransform, new Vector2(-400f, -434f), new Vector2(80f, 30f));
-            Place(gm.endTurnButton ? (RectTransform)gm.endTurnButton.transform : null, new Vector2(790f, 50f), new Vector2(200f, 70f));
-            Place(gm.restartButton ? (RectTransform)gm.restartButton.transform : null, new Vector2(790f, -45f), new Vector2(160f, 50f));
+            // round medallion END TURN button (Assets/Art/Sprites/UI/Buttons) beside the hand
+            // (the RESTART and EXIT buttons are switched off in the scene)
+            Place(gm.endTurnButton ? (RectTransform)gm.endTurnButton.transform : null, new Vector2(610f, -432f), new Vector2(144f, 144f));
 
             EditorUtility.SetDirty(gm);
             Undo.CollapseUndoOperations(undoGroup);

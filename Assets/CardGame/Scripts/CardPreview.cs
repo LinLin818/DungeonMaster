@@ -26,7 +26,7 @@ namespace CardGame
         /// Builds a preview under 'parent', with the card centred on 'position' (anchored to the parent's centre)
         /// and a one-line status under it. Use a whole multiple of 120 for artHeight to keep the pixels crisp.
         /// </summary>
-        public static CardPreview Create(Transform parent, CardView cardPrefab, Vector2 position, float artHeight = 480f)
+        public static CardPreview Create(Transform parent, CardView cardPrefab, Vector2 position, float artHeight = 480f, TMP_FontAsset font = null)
         {
             var go = new GameObject("CardPreview", typeof(RectTransform));
             var rt = (RectTransform)go.transform;
@@ -49,12 +49,13 @@ namespace CardGame
             irt.SetParent(rt, false);
             irt.anchorMin = irt.anchorMax = irt.pivot = new Vector2(0.5f, 0.5f);
             irt.anchoredPosition = new Vector2(0f, -artHeight * 0.5f - 16f);
-            irt.sizeDelta = new Vector2(400f, 28f);
+            irt.sizeDelta = new Vector2(400f, 34f);
             var text = infoGo.AddComponent<TextMeshProUGUI>();
-            text.fontSize = 17f;
+            if (font) text.font = font;
+            text.fontSize = 22f;
             text.enableAutoSizing = true;
-            text.fontSizeMin = 12f;
-            text.fontSizeMax = 17f;
+            text.fontSizeMin = 14f;
+            text.fontSizeMax = 22f;
             text.alignment = TextAlignmentOptions.Center;
             text.color = new Color(0.95f, 0.94f, 0.91f);
             text.raycastTarget = false;

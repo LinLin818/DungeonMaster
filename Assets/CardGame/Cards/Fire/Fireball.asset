@@ -15,7 +15,7 @@ MonoBehaviour:
   cardName: Fireball
   type: 2
   element: Fire
-  description: "Deal 3 damage to a servant."
+  description: "Deal 4 damage to a servant."
   baseSprite: {fileID: -589200167243076212, guid: e2779ee96e5375844b08a3ef9d76b15f, type: 3}
   artwork: {fileID: 0}
   artColor: {r: 1, g: 1, b: 1, a: 1}
@@ -25,4 +25,4 @@ MonoBehaviour:
   blaze: 0
   overgrow: 0
   effect: 1
-  effectAmount: 3
+  effectAmount: 4

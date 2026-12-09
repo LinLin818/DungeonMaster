@@ -14,7 +14,7 @@ namespace CardGame
     ///
     /// Setup
     ///   Each player gets one element deck (Fire, Grass or Water; random by default), 2 copies of each card.
-    ///   Both start with startingHealth HP. The first player draws 2, the second draws 3 (Opening Hand settings).
+    ///   You start with playerStartingHealth HP (+ meal buffs), the enemy with startingHealth HP. The first player draws 2, the second draws 3 (Opening Hand settings).
     ///   The first player can't attack on their first turn.
     ///
     /// Each turn
@@ -30,11 +30,12 @@ namespace CardGame
     ///
     /// Servants can't attack the turn they're summoned (unless they have BLAZE) or moved, and attack once
     /// per turn. Combat stays in its lane. Blocking is automatic and free: a servant in that lane always
-    /// blocks (both deal damage to each other); if the blocker dies, the leftover damage overflows to the player.
+    /// blocks (both deal damage to each other) and takes the whole hit: no damage passes through to the player.
     /// An empty lane means the player takes the full hit.
     ///
-    /// Keywords: BLAZE (attack the turn it's summoned), TORRENT (can't attack on its next turn),
-    /// OVERGROW (+1 HP at the start of each of your turns and when summoned).
+    /// Keywords: BLAZE (attack the turn it's summoned), TORRENT (can't attack on its next turn and leaves a
+    /// counter; the second TORRENT counter destroys it), OVERGROW (+1 HP at the start of each of your turns
+    /// and when summoned, up to +3 in total).
     /// Traps fire on their own in their lane: "summon" traps when an enemy servant is summoned there,
     /// "attack" traps when an enemy servant attacks there (before damage). Used traps and cast spells go to
     /// the graveyard. An empty deck is refilled by shuffling the graveyard.
@@ -98,7 +99,10 @@ namespace CardGame
         [SerializeField] Button returnToGuildButton;
 
         [Header("Rules")]
+        [Tooltip("The enemy's starting HP.")]
         [Range(10, 20)] public int startingHealth = 10;
+        [Tooltip("Your starting HP (meal buffs add to it).")]
+        [Range(10, 30)] public int playerStartingHealth = 20;
         public int handSize = 3;
         public int firstPlayerOpeningHand = 2;
         public int secondPlayerOpeningHand = 3;
@@ -110,6 +114,8 @@ namespace CardGame
         public float drawStagger = 0.14f;
         public float enemyPlayDelay = 0.45f;
         public float attackPause = 0.35f;
+        [Tooltip("Multiplies every pause between battle steps. Higher = slower, easier to follow.")]
+        [Range(1f, 3f)] public float animationPace = 1.6f;
 
         readonly List<CardInstance> hand = new List<CardInstance>();
         readonly List<CardInstance> enemyHand = new List<CardInstance>();
@@ -121,7 +127,7 @@ namespace CardGame
         string playerElement, enemyElement;   // deck element for this game (null = whole pool)
         ProloguePurse prologuePurse;
         MealBuff mealBuff;
-        int PlayerMaxHealth => startingHealth + mealBuff.MaxHealth;
+        int PlayerMaxHealth => playerStartingHealth + mealBuff.MaxHealth;
         int PlayerManaLimit => manaPerTurn + mealBuff.ExtraManaPerTurn;
         CardView selected;              // a card in your hand, or one of your servants on the board
         BoardSlot spellSourceSlot;      // Riptide: the enemy servant picked, waiting for a destination lane
@@ -151,8 +157,10 @@ namespace CardGame
 
             // Left column of the board (canvas units; the board is 1920x1080, its inside spans y +322..-326):
             // card preview at 3x the card art on top, its status line, then the battle log down to the bottom edge.
-            if (!cardPreview) cardPreview = CardPreview.Create(playerHand.parent, cardPrefab, new Vector2(-742f, 130f), 360f);
-            if (!gameLog) gameLog = GameLog.Create(playerHand.parent, new Vector2(-742f, -203f), new Vector2(400f, 226f));
+            // Runtime text uses the same overworld font as the turn message.
+            TMP_FontAsset uiFont = logText ? logText.font : null;
+            if (!cardPreview) cardPreview = CardPreview.Create(playerHand.parent, cardPrefab, new Vector2(-742f, 130f), 360f, uiFont);
+            if (!gameLog) gameLog = GameLog.Create(playerHand.parent, new Vector2(-742f, -203f), new Vector2(400f, 226f), uiFont);
             cardPreview.source = PreviewCard;
             cardPreview.describe = PreviewStatus;
             CardView.HoverChanged += OnCardHover;
@@ -315,6 +323,9 @@ namespace CardGame
             StartGame();
         }
 
+        /// <summary>A pause between battle steps, scaled by animationPace.</summary>
+        WaitForSeconds Pause(float seconds) => new WaitForSeconds(seconds * animationPace);
+
         IEnumerator OpeningRoutine()
         {
             busy = true;
@@ -331,7 +342,7 @@ namespace CardGame
 
             yield return PlayerDraw(mine);
             EnemyDraw(theirs);
-            yield return new WaitForSeconds(0.6f);
+            yield return Pause(0.6f);
 
             if (!playerGoesFirst)
             {
@@ -383,7 +394,7 @@ namespace CardGame
                 CardInstance c = s.Occupant;
                 if (c == null) continue;
                 c.StartOwnTurn();
-                if (c.hasOvergrow) { c.GainHealth(1); grown.Add(c.data.cardName); }
+                if (c.Grow()) grown.Add(c.data.cardName);
                 if (c.view) c.view.Refresh();
             }
             if (grown.Count > 0) Debug.Log("[CardGame] OVERGROW +1 HP: " + string.Join(", ", grown));
@@ -428,7 +439,7 @@ namespace CardGame
 
             LogTurn($"TURN {playerTurns + enemyTurns}  ·  ENEMY TURN");
             Hint("Enemy turn...");
-            yield return new WaitForSeconds(0.4f);
+            yield return Pause(0.4f);
 
             if (enemyTurns > 1)
             {
@@ -446,7 +457,7 @@ namespace CardGame
             if (FirstTurnNoAttack(false))
             {
                 Log("The enemy can't attack on its first turn.");
-                yield return new WaitForSeconds(0.6f);
+                yield return Pause(0.6f);
             }
             else
             {
@@ -500,7 +511,7 @@ namespace CardGame
                 view.FlyFrom(from, 0f, 6f);
 
                 RefreshUI();
-                yield return new WaitForSeconds(drawStagger);
+                yield return Pause(drawStagger);
             }
         }
 
@@ -526,7 +537,7 @@ namespace CardGame
                 else ToGrave(card, playerGrave);
             }
             hand.Clear();
-            yield return new WaitForSeconds(0.6f);
+            yield return Pause(0.6f);
         }
 
         // ================================================================ selecting
@@ -626,7 +637,8 @@ namespace CardGame
         {
             var s = new List<string>();
             if (c.HasBlazeNow) s.Add("BLAZE");
-            if (c.hasOvergrow) s.Add("OVERGROW");
+            if (c.hasOvergrow) s.Add(c.overgrowth >= CardInstance.MaxOvergrowth ? "OVERGROW (fully grown)" : $"OVERGROW +{c.overgrowth}/{CardInstance.MaxOvergrowth}");
+            if (c.torrentCounters > 0) s.Add($"TORRENT counter {c.torrentCounters}/{CardInstance.TorrentCountersToDestroy}");
             if (c.shielded) s.Add("shielded");
             if (c.torrentPending) s.Add("TORRENT next turn");
             if (c.entanglePending) s.Add("entangled next turn");
@@ -716,14 +728,16 @@ namespace CardGame
             card.summonedThisTurn = true;
 
             Vector3 from = view.visual.position;
+            float fromScale = view.visual.lossyScale.x;
             view.InHand = false;
             view.SetPlayable(true);
             slot.Hold(view);
             if (card.IsTrap) view.SetFaceUp(false); // traps are set face-down (hover it to see yours)
-            view.FlyFrom(from, 0f, -8f);
+            view.FlyFrom(from, 0f, -8f, fromScale);
 
             Log(card.IsTrap ? $"You set {card.data.cardName} face-down. Hover it to check it." : $"You summoned {card.data.cardName}.");
             RefreshUI();
+            while (view && view.IsAnimating) yield return null;   // let it land first
 
             if (card.IsServant) yield return OnServantSummoned(slot, true);
 
@@ -746,7 +760,7 @@ namespace CardGame
             busy = true;
             Deselect();
             Log($"{from.Occupant.data.cardName} attacks the {LaneNames[from.lane]} lane!");
-            yield return new WaitForSeconds(0.25f);
+            yield return Pause(0.25f);
             yield return ResolveAttack(from, true);
             busy = false;
             if (!CheckGameOver()) RefreshUI();
@@ -781,7 +795,8 @@ namespace CardGame
                 ? $"{a.data.cardName} and {b.data.cardName} swapped lanes."
                 : $"{a.data.cardName} moved to the {LaneNames[to.lane]} lane.");
             RefreshUI();
-            yield return new WaitForSeconds(0.35f);
+            while (a.view && a.view.IsAnimating) yield return null;
+            yield return Pause(0.35f);
 
             busy = false;
             RefreshUI();
@@ -880,7 +895,7 @@ namespace CardGame
 
             CardView shown = ShowCastCard(spell, view, byPlayer);
             Log($"{(byPlayer ? "You cast" : "The enemy casts")} {spell.data.cardName}: {spell.data.description}");
-            yield return new WaitForSeconds(0.9f);
+            yield return Pause(0.9f);
 
             yield return ApplySpell(spell, byPlayer, target, dest);
 
@@ -890,7 +905,7 @@ namespace CardGame
 
             ResolveDeaths();
             RefreshUI();
-            yield return new WaitForSeconds(0.45f);
+            yield return Pause(0.45f);
 
             if (byPlayer) busy = false; // the enemy's turn stays busy until it ends
             CheckGameOver();
@@ -902,6 +917,7 @@ namespace CardGame
         {
             Transform canvasT = playerHand.parent;
             Vector3 from;
+            float fromScale = 0f;
             if (view == null)
             {
                 view = Instantiate(cardPrefab, canvasT);
@@ -911,6 +927,7 @@ namespace CardGame
             else
             {
                 from = view.visual.position;
+                fromScale = view.visual.lossyScale.x;
                 view.InHand = false;
                 view.Selected = false;
                 view.SetPlayable(true);
@@ -920,10 +937,11 @@ namespace CardGame
             var rt = (RectTransform)view.transform;
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = Vector2.zero;
+            rt.localRotation = Quaternion.identity;   // undo the tilt it had in the fanned hand
             rt.localScale = Vector3.one * 1.15f;
             view.transform.SetAsLastSibling();
             if (view.canvasGroup) view.canvasGroup.blocksRaycasts = false;
-            view.FlyFrom(from, 0f, byPlayer ? -6f : 6f);
+            view.FlyFrom(from, 0f, byPlayer ? -6f : 6f, fromScale);
             castViews.RemoveAll(v => v == null); // already landed and destroyed
             castViews.Add(view);
             return view;
@@ -962,7 +980,7 @@ namespace CardGame
                     break;
 
                 case CardEffect.DamageEnemyPlayer:
-                    yield return new WaitForSeconds(0.2f);
+                    yield return Pause(0.2f);
                     if (byPlayer) enemyHealth -= amount; else playerHealth -= amount;
                     Log(byPlayer ? $"{d.cardName} hits the enemy for {amount}." : $"{d.cardName} hits you for {amount}.");
                     break;
@@ -970,16 +988,18 @@ namespace CardGame
                 case CardEffect.TorrentAllEnemies:
                 {
                     int n = 0;
+                    var swept = new List<string>();
                     foreach (BoardSlot s in theirs)
-                        if (s.Occupant != null) { s.Occupant.torrentPending = true; n++; }
+                        if (s.Occupant != null) { if (s.Occupant.HitWithTorrent()) swept.Add(s.Occupant.data.cardName); PulseView(s.Occupant); n++; }
                     Log(n == 0 ? $"{d.cardName} washes over an empty board." : $"TORRENT! {n} servant{(n == 1 ? "" : "s")} can't attack on their next turn.");
+                    LogSwept(swept);
                     break;
                 }
                 case CardEffect.MoveEnemyServant:
                     if (dest == null) break;
                     MoveServant(target, dest);
                     Log($"{t.data.cardName} is swept to the {LaneNames[dest.lane]} lane.");
-                    yield return new WaitForSeconds(0.45f);
+                    yield return Pause(0.45f);
                     break;
 
                 case CardEffect.ShieldServant:
@@ -1034,11 +1054,7 @@ namespace CardGame
             if (s == null) yield break;
             if (s.view) while (s.view.IsAnimating) yield return null; // let it land first
 
-            if (s.hasOvergrow)
-            {
-                s.GainHealth(1);
-                if (s.view) s.view.Refresh();
-            }
+            if (s.Grow() && s.view) s.view.Refresh();
             if (s.HasBlazeNow && !FirstTurnNoAttack(byPlayer))
                 Log($"{s.data.cardName} has BLAZE: it can attack right away.");
 
@@ -1051,7 +1067,7 @@ namespace CardGame
                     UseAbility(d.onSummon, d.onSummonAmount, s, slot.lane, byPlayer, "On summon");
                 ResolveDeaths();
                 RefreshUI();
-                yield return new WaitForSeconds(0.6f);
+                yield return Pause(0.6f);
             }
 
             if (slot.Occupant == s) yield return SummonTraps(slot, byPlayer);
@@ -1083,18 +1099,21 @@ namespace CardGame
 
                 case ServantAbility.TorrentLaneEnemy:
                     if (laneEnemy == null) { Log($"{when}: {name} has no lane enemy to TORRENT."); break; }
-                    laneEnemy.torrentPending = true;
+                    bool washedAway = laneEnemy.HitWithTorrent();
                     PulseView(laneEnemy);
-                    Log($"{when}: {name} hits {laneEnemy.data.cardName} with TORRENT. It can't attack on its next turn.");
+                    Log(washedAway ? $"{when}: {name} hits {laneEnemy.data.cardName} with a second TORRENT. It is washed away!"
+                                   : $"{when}: {name} hits {laneEnemy.data.cardName} with TORRENT. It can't attack on its next turn.");
                     break;
 
                 case ServantAbility.TorrentAllEnemies:
                 {
                     int n = 0;
+                    var swept = new List<string>();
                     foreach (BoardSlot s in theirs)
-                        if (s.Occupant != null) { s.Occupant.torrentPending = true; PulseView(s.Occupant); n++; }
+                        if (s.Occupant != null) { if (s.Occupant.HitWithTorrent()) swept.Add(s.Occupant.data.cardName); PulseView(s.Occupant); n++; }
                     Log(n == 0 ? $"{when}: {name}'s TORRENT finds no enemies."
                                : $"{when}: {name} hits {n} enem{(n == 1 ? "y" : "ies")} with TORRENT. They can't attack on their next turn.");
+                    LogSwept(swept);
                     break;
                 }
                 case ServantAbility.HealAllies:
@@ -1137,6 +1156,13 @@ namespace CardGame
                 }
             }
             RefreshUI();
+        }
+
+        /// <summary>Logs the servants a TORRENT just washed away (their second counter).</summary>
+        void LogSwept(List<string> swept)
+        {
+            if (swept.Count > 0)
+                Log($"A second TORRENT washes away {string.Join(", ", swept)}!");
         }
 
         void GiveOvergrow(CardInstance ally, string sourceName, string when)
@@ -1208,13 +1234,14 @@ namespace CardGame
             }
             else
             {
-                victim.torrentPending = true;
-                Log($"Trap! {trap.data.cardName}: {victim.data.cardName} is hit by TORRENT and can't attack on its next turn.");
+                Log(victim.HitWithTorrent()
+                    ? $"Trap! {trap.data.cardName}: {victim.data.cardName} is hit by a second TORRENT and washed away!"
+                    : $"Trap! {trap.data.cardName}: {victim.data.cardName} is hit by TORRENT and can't attack on its next turn.");
             }
 
             SendToGrave(trapSlot, servantIsPlayer ? enemyGrave : playerGrave);
             ResolveDeaths();
-            yield return new WaitForSeconds(0.5f);
+            yield return Pause(0.5f);
         }
 
         /// <summary>Fires the defender's attack trap in this lane (before damage). Sets attackCancelled.</summary>
@@ -1265,7 +1292,7 @@ namespace CardGame
             SendToGrave(trapSlot, attackerIsPlayer ? enemyGrave : playerGrave);
             ResolveDeaths();
             if (a.IsDead) attackCancelled = true;
-            yield return new WaitForSeconds(0.5f);
+            yield return Pause(0.5f);
         }
 
         IEnumerator RevealTrap(CardInstance trap)
@@ -1291,7 +1318,7 @@ namespace CardGame
             if (attackCancelled || attackerSlot.Occupant != a || a.view == null)
             {
                 RefreshUI();
-                yield return new WaitForSeconds(attackPause);
+                yield return Pause(attackPause);
                 yield break;
             }
 
@@ -1302,23 +1329,12 @@ namespace CardGame
             if (b != null && b.view != null)
             {
                 yield return a.view.AttackNudge(b.view.visual.position);
-                // Both deal damage at the same time.
-                int blockerHealth = b.health;
+                // Both deal damage at the same time. The blocker takes the whole hit: nothing passes
+                // through to the player, even if the blocker dies.
                 int toB = DealDamage(b, a.attack, inBattle: true);
                 int toA = DealDamage(a, b.attack, inBattle: true);
-                // Overflow: if the blocker dies, damage beyond its remaining HP hits the defending player.
-                // (Battle armour is already taken off toB; a Bubble Shield makes toB 0, so nothing overflows.)
-                int overflow = b.IsDead ? Mathf.Max(0, toB - Mathf.Max(0, blockerHealth)) : 0;
                 Log($"{b.data.cardName} blocks {a.data.cardName}: {a.data.cardName} takes {toA}, {b.data.cardName} takes {toB}.");
                 ResolveDeaths();
-
-                if (overflow > 0)
-                {
-                    if (attackerIsPlayer) enemyHealth -= overflow;
-                    else playerHealth -= overflow;
-                    Log(attackerIsPlayer ? $"Overflow! {a.data.cardName} breaks through for {overflow} damage to the enemy."
-                                         : $"Overflow! {a.data.cardName} breaks through for {overflow} damage to you.");
-                }
             }
             else
             {
@@ -1329,7 +1345,7 @@ namespace CardGame
             }
 
             RefreshUI();
-            yield return new WaitForSeconds(attackPause);
+            yield return Pause(attackPause);
         }
 
         /// <summary>
@@ -1440,7 +1456,8 @@ namespace CardGame
 
                         Log(card.IsTrap ? "Enemy set a trap." : $"Enemy summoned {card.data.cardName}.");
                         RefreshUI();
-                        yield return new WaitForSeconds(enemyPlayDelay);
+                        while (view && view.IsAnimating) yield return null;   // let it land first
+                        yield return Pause(enemyPlayDelay);
 
                         if (card.IsServant) yield return OnServantSummoned(slot, false);
                     }
@@ -1478,7 +1495,9 @@ namespace CardGame
                     return true;
 
                 case CardEffect.TorrentAllEnemies:
-                    return CountServants(playerServantSlots) >= 2;
+                    // Worth it on a wide board, or when it would wash away a servant that already has a counter.
+                    return CountServants(playerServantSlots) >= 2 ||
+                           System.Array.Exists(playerServantSlots, s => s.Occupant != null && s.Occupant.torrentCounters > 0);
 
                 case CardEffect.MoveEnemyServant:
                     // Drag your strongest servant in front of one of its servants that would kill it.
@@ -1556,7 +1575,7 @@ namespace CardGame
                 if (badTrade) continue;
 
                 Log($"Enemy {a.data.cardName} attacks your {LaneNames[lane]} lane!");
-                yield return new WaitForSeconds(0.35f);
+                yield return Pause(0.35f);
                 yield return ResolveAttack(slot, false);
                 if (CheckGameOver()) yield break;
             }
@@ -1633,7 +1652,7 @@ namespace CardGame
         IEnumerator ReturnToDungeonAfterWin()
         {
             if (restartButton) restartButton.interactable = false;
-            yield return new WaitForSeconds(2.5f);
+            yield return new WaitForSeconds(2.5f); // not paced: the win banner wait
             LevelProgress.ReturningFromBattle = true; // MapScreen opens the map so the pin hops forward
             SceneFadeTransition fade = FindFirstObjectByType<SceneFadeTransition>();
             if (fade != null) fade.LoadScene("PrologueDungeon");
@@ -1654,6 +1673,9 @@ namespace CardGame
 
             foreach (CardInstance c in hand)
                 if (c.view) c.view.SetPlayable(!gameOver && c.data.cost <= mana);
+            // Servants on the board: stats, and the TORRENT counter drop.
+            foreach (BoardSlot s in AllServantSlots())
+                if (s.Occupant != null && s.Occupant.view) s.Occupant.view.Refresh();
 
             playerDeck.SetHighlight(false);
             playerDeck.SetLabel($"DECK\n({playerDeck.Count})");

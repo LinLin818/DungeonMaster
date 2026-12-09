@@ -52,9 +52,9 @@ namespace CardGame
         [Header("Misc")]
         public GameObject selectedGlow;
         public CanvasGroup canvasGroup;
-        public float hoverLift = 24f;
-        public float hoverScale = 1.12f;
-        public float flyDuration = 0.5f;
+        public float hoverLift = 60f;
+        public float hoverScale = 1.3f;
+        public float flyDuration = 0.8f;
 
         public CardInstance Card { get; private set; }
         public bool InHand { get; set; }
@@ -91,6 +91,10 @@ namespace CardGame
         static readonly Vector2 AttackCell = new Vector2(61f, 106f);
         static readonly Vector2 DigitCellSize = new Vector2(16f, 10f);
         Image costDigits, attackDigits, healthDigits;
+        Image torrentDrop;   // water drop on a servant carrying a TORRENT counter
+        // Top-left of the drop, in pixels of the 82x120 *_Base art: the top-right corner of the picture.
+        static readonly Vector2 TorrentDropCell = new Vector2(64f, 18f);
+        static readonly Vector2 TorrentDropSize = new Vector2(11f, 14f);
 
         // ---------------------------------------------------------------- setup
 
@@ -181,6 +185,87 @@ namespace CardGame
             if (descriptionText) descriptionText.gameObject.SetActive(!customFrame);
 
             RefreshStatDigits(d, customFrame);
+            RefreshTorrentDrop(customFrame);
+        }
+
+        /// <summary>A water drop on the picture while the servant has a TORRENT counter (one more destroys it).</summary>
+        void RefreshTorrentDrop(bool customFrame)
+        {
+            bool show = customFrame && frameImage != null && frameImage.sprite != null && Card.torrentCounters > 0;
+            if (!show)
+            {
+                if (torrentDrop) torrentDrop.enabled = false;
+                return;
+            }
+            if (torrentDrop == null)
+            {
+                var go = new GameObject("TorrentDrop", typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(frameImage.transform, false);
+                torrentDrop = go.GetComponent<Image>();
+                torrentDrop.raycastTarget = false;
+                torrentDrop.sprite = DropSprite();
+            }
+            torrentDrop.enabled = true;
+            PlaceOnArt(torrentDrop, TorrentDropCell, TorrentDropSize);
+        }
+
+        static Sprite dropSprite;
+
+        /// <summary>Pixel-art water drop, made once in code (no asset needed).</summary>
+        static Sprite DropSprite()
+        {
+            if (dropSprite) return dropSprite;
+            string[] rows =
+            {
+                "....##.....",
+                "...#bb#....",
+                "...#bb#....",
+                "..#bbbb#...",
+                "..#wbbb#...",
+                ".#wbbbbb#..",
+                ".#wbbbbb#..",
+                "#bbbbbbbb#.",
+                "#bbbbbbbb#.",
+                "#bbbbbbdb#.",
+                ".#bbbbdb#..",
+                "..#dddd#...",
+                "...####....",
+                "...........",
+            };
+            var colours = new System.Collections.Generic.Dictionary<char, Color32>
+            {
+                ['#'] = new Color32(14, 22, 58, 255),
+                ['b'] = new Color32(56, 128, 228, 255),
+                ['w'] = new Color32(178, 222, 255, 255),
+                ['d'] = new Color32(30, 78, 168, 255),
+                ['.'] = new Color32(0, 0, 0, 0),
+            };
+            int w = rows[0].Length, h = rows.Length;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                    tex.SetPixel(x, h - 1 - y, colours[rows[y][x]]);
+            tex.Apply();
+            dropSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+            dropSprite.name = "TorrentDrop";
+            return dropSprite;
+        }
+
+        /// <summary>Puts an image over a rectangle of the *_Base art (pixels, top-left origin, y down).</summary>
+        void PlaceOnArt(Image img, Vector2 cellTopLeft, Vector2 cellSize)
+        {
+            img.transform.SetAsLastSibling();
+            RectTransform frameRt = frameImage.rectTransform;
+            Rect r = frameRt.rect;
+            Vector2 artSize = frameImage.sprite.rect.size;
+            float scale = Mathf.Min(r.width / artSize.x, r.height / artSize.y);
+            Vector2 artTopLeft = r.center + new Vector2(-artSize.x, artSize.y) * (0.5f * scale);
+            var rt = img.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.sizeDelta = cellSize * scale;
+            rt.localScale = Vector3.one;
+            rt.anchoredPosition = artTopLeft + new Vector2(cellTopLeft.x, -cellTopLeft.y) * scale - r.center;
         }
 
         /// <summary>
@@ -326,8 +411,10 @@ namespace CardGame
         void RestPose()
         {
             bool lifted = InHand && (hovered || selected);
-            visual.localPosition = lifted ? new Vector3(0f, hoverLift, 0f) : Vector3.zero;
-            visual.localRotation = Quaternion.identity;
+            // In the fanned hand a lifted card straightens up and rises straight up, so it's easy to read.
+            Quaternion straighten = lifted ? Quaternion.Inverse(transform.localRotation) : Quaternion.identity;
+            visual.localPosition = lifted ? straighten * new Vector3(0f, hoverLift, 0f) : Vector3.zero;
+            visual.localRotation = straighten;
             visual.localScale = Vector3.one * (lifted ? hoverScale : 1f);
             SetOnTop(lifted);
         }
@@ -338,12 +425,14 @@ namespace CardGame
         /// Call right after the card was moved to its new place (hand or slot).
         /// The card's picture starts at worldStart and flies to its new spot.
         /// </summary>
-        public void FlyFrom(Vector3 worldStart, float delay = 0f, float startRotationZ = 0f)
+        /// <param name="startWorldScale">The picture's on-screen scale before the move (visual.lossyScale.x),
+        /// so a card shrinking from the big hand into a small slot does it smoothly. 0 = no change.</param>
+        public void FlyFrom(Vector3 worldStart, float delay = 0f, float startRotationZ = 0f, float startWorldScale = 0f)
         {
-            StartCoroutine(FlyRoutine(worldStart, delay, startRotationZ));
+            StartCoroutine(FlyRoutine(worldStart, delay, startRotationZ, startWorldScale));
         }
 
-        IEnumerator FlyRoutine(Vector3 worldStart, float delay, float startRotZ)
+        IEnumerator FlyRoutine(Vector3 worldStart, float delay, float startRotZ, float startWorldScale)
         {
             animCount++;
             SetOnTop(true);
@@ -354,19 +443,22 @@ namespace CardGame
 
             visual.position = worldStart;
             visual.localRotation = Quaternion.Euler(0f, 0f, startRotZ);
-            visual.localScale = Vector3.one * 0.95f;
+            float rootScale = transform.lossyScale.x;
+            float fromScale = startWorldScale > 0f && rootScale > 0f ? startWorldScale / rootScale : 0.95f;
+            visual.localScale = Vector3.one * fromScale;
 
             if (delay > 0f) yield return new WaitForSeconds(delay);
 
             float t = 0f;
             while (t < 1f)
             {
-                t += Time.deltaTime / flyDuration;
-                float e = EaseOutBack(Mathf.Clamp01(t));
+                t = Mathf.Min(1f, t + Time.deltaTime / flyDuration);
+                float e = EaseInOutCubic(t);
                 // Target is read every frame, so it stays correct if the layout shifts mid-flight.
-                visual.position = Vector3.LerpUnclamped(worldStart, transform.position, e);
-                visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.LerpUnclamped(startRotZ, 0f, e));
-                visual.localScale = Vector3.one * Mathf.LerpUnclamped(0.95f, 1f, e);
+                visual.position = Vector3.Lerp(worldStart, transform.position, e);
+                visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(startRotZ, 0f, e));
+                // Lifts a little mid-flight, then settles, so the eye can follow it.
+                visual.localScale = Vector3.one * (Mathf.Lerp(fromScale, 1f, e) + 0.08f * Mathf.Sin(t * Mathf.PI));
                 yield return null;
             }
 
@@ -376,40 +468,46 @@ namespace CardGame
             if (!InHand) PlaySound(placeSound, 0.9f);
         }
 
-        /// <summary>Quick lunge toward a target and back. Yield on it from a coroutine.</summary>
-        public IEnumerator AttackNudge(Vector3 targetWorld, float duration = 0.3f)
+        /// <summary>
+        /// Attack: pulls back and grows (wind-up), lunges at the target, holds on the hit, then eases home.
+        /// Yield on it from a coroutine; damage is applied when it finishes.
+        /// </summary>
+        public IEnumerator AttackNudge(Vector3 targetWorld, float duration = 0.8f)
         {
             animCount++;
             SetOnTop(true);
             Vector3 start = transform.position;
             Vector3 hit = Vector3.Lerp(start, targetWorld, 0.6f);
-            float half = duration * 0.5f;
+            Vector3 windUp = Vector3.LerpUnclamped(start, targetWorld, -0.08f);
 
-            for (float t = 0f; t < 1f; t += Time.deltaTime / half)
+            yield return Tween(duration * 0.30f, t =>       // wind-up
             {
-                visual.position = Vector3.Lerp(start, hit, t * t);
-                yield return null;
-            }
-            for (float t = 0f; t < 1f; t += Time.deltaTime / half)
+                float e = EaseInOutCubic(t);
+                visual.position = Vector3.Lerp(start, windUp, e);
+                visual.localScale = Vector3.one * Mathf.Lerp(1f, 1.1f, e);
+            });
+            yield return Tween(duration * 0.20f, t =>       // lunge
             {
-                visual.position = Vector3.Lerp(hit, transform.position, 1f - (1f - t) * (1f - t));
-                yield return null;
-            }
+                visual.position = Vector3.Lerp(windUp, hit, t * t * t);
+            });
+            yield return new WaitForSeconds(duration * 0.15f);   // impact
+            yield return Tween(duration * 0.35f, t =>       // return
+            {
+                float e = EaseInOutCubic(t);
+                visual.position = Vector3.Lerp(hit, transform.position, e);
+                visual.localScale = Vector3.one * Mathf.Lerp(1.1f, 1f, e);
+            });
 
             animCount--;
             RestPose();
         }
 
         /// <summary>Grows and shrinks once (used when a trap springs).</summary>
-        public IEnumerator Pulse(float duration = 0.35f)
+        public IEnumerator Pulse(float duration = 0.6f)
         {
             animCount++;
             SetOnTop(true);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / duration)
-            {
-                visual.localScale = Vector3.one * (1f + 0.25f * Mathf.Sin(t * Mathf.PI));
-                yield return null;
-            }
+            yield return Tween(duration, t => visual.localScale = Vector3.one * (1f + 0.25f * Mathf.Sin(EaseInOutCubic(t) * Mathf.PI)));
             animCount--;
             RestPose();
         }
@@ -430,14 +528,14 @@ namespace CardGame
             if (delay > 0f) yield return new WaitForSeconds(delay);
 
             Vector3 start = visual.position;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.45f)
+            Vector3 startScale = visual.localScale;
+            yield return Tween(flyDuration, t =>
             {
-                float e = 1f - (1f - t) * (1f - t);
+                float e = EaseInOutCubic(t);
                 visual.position = Vector3.Lerp(start, targetWorld, e);
                 visual.localRotation = Quaternion.Euler(0f, 0f, e * 12f);
-                visual.localScale = Vector3.one * Mathf.Lerp(1f, 0.9f, e);
-                yield return null;
-            }
+                visual.localScale = Vector3.Lerp(startScale, Vector3.one * 0.9f, e);
+            });
 
             onArrive?.Invoke();
             Destroy(gameObject);
@@ -472,12 +570,20 @@ namespace CardGame
             onTopCanvas.sortingOrder = on ? 100 : 0;
         }
 
-        static float EaseOutBack(float t)
+        /// <summary>Runs step(t) every frame with t going 0..1 over 'duration' seconds, always ending on exactly 1.</summary>
+        static IEnumerator Tween(float duration, Action<float> step)
         {
-            const float c1 = 1.70158f;
-            const float c3 = c1 + 1f;
-            float p = t - 1f;
-            return 1f + c3 * p * p * p + c1 * p * p;
+            if (duration <= 0f) { step(1f); yield break; }
+            for (float t = 0f; t < 1f; )
+            {
+                t = Mathf.Min(1f, t + Time.deltaTime / duration);
+                step(t);
+                yield return null;
+            }
         }
+
+        /// <summary>Slow start, slow finish: no snapping or overshoot.</summary>
+        static float EaseInOutCubic(float t) =>
+            t < 0.5f ? 4f * t * t * t : 1f - Mathf.Pow(-2f * t + 2f, 3f) / 2f;
     }
 }

@@ -40,6 +40,7 @@ namespace CardGame
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = Vector2.zero;
+            rt.localRotation = Quaternion.identity;   // undo the tilt it had in the fanned hand
             rt.localScale = Vector3.one * cardScale;
             Occupant = view.Card;
         }

@@ -21,7 +21,7 @@ MonoBehaviour:
   artColor: {r: 1, g: 1, b: 1, a: 1}
   cost: 3
   attack: 4
-  health: 3
+  health: 4
   onSummon: 0
   onSummonAmount: 0
   whenSlain: 0

@@ -24,7 +24,7 @@ namespace CardGame
         readonly List<(string message, Kind kind)> entries = new List<(string, Kind)>();
 
         /// <summary>Builds a log panel under 'parent' (anchored to its centre).</summary>
-        public static GameLog Create(Transform parent, Vector2 position, Vector2 size)
+        public static GameLog Create(Transform parent, Vector2 position, Vector2 size, TMP_FontAsset font = null)
         {
             var go = new GameObject("GameLog", typeof(RectTransform), typeof(Image));
             var rt = (RectTransform)go.transform;
@@ -33,24 +33,24 @@ namespace CardGame
             rt.anchoredPosition = position;
             rt.sizeDelta = size;
             var bg = go.GetComponent<Image>();
-            bg.color = new Color(0f, 0f, 0f, 0.35f);
+            bg.color = new Color(0.08f, 0.04f, 0.12f, 0.7f); // dark castle purple, readable over the brick wall
             bg.raycastTarget = false;
 
-            var title = MakeText("Title", rt, new Vector2(0f, 1f), new Vector2(12f, -6f), new Vector2(size.x - 24f, 22f), 15f);
+            var title = MakeText("Title", rt, new Vector2(0f, 1f), new Vector2(12f, -6f), new Vector2(size.x - 24f, 30f), 24f, font);
             title.text = "BATTLE LOG";
             title.color = new Color(0.94f, 0.75f, 0.35f);
             title.alignment = TextAlignmentOptions.TopLeft;
 
             var log = go.AddComponent<GameLog>();
-            log.text = MakeText("Entries", rt, new Vector2(0f, 1f), new Vector2(12f, -30f), new Vector2(size.x - 24f, size.y - 38f), 16f);
+            log.text = MakeText("Entries", rt, new Vector2(0f, 1f), new Vector2(12f, -38f), new Vector2(size.x - 24f, size.y - 46f), 21f, font);
             log.text.alignment = TextAlignmentOptions.BottomLeft;
             log.text.richText = true;
-            log.text.lineSpacing = -8f;
+            log.text.lineSpacing = -14f;   // the pixel font has a tall line height
             log.text.paragraphSpacing = 6f;
             return log;
         }
 
-        static TextMeshProUGUI MakeText(string name, RectTransform parent, Vector2 anchor, Vector2 topLeft, Vector2 size, float fontSize)
+        static TextMeshProUGUI MakeText(string name, RectTransform parent, Vector2 anchor, Vector2 topLeft, Vector2 size, float fontSize, TMP_FontAsset font)
         {
             var go = new GameObject(name, typeof(RectTransform));
             var rt = (RectTransform)go.transform;
@@ -60,6 +60,7 @@ namespace CardGame
             rt.anchoredPosition = topLeft;
             rt.sizeDelta = size;
             var t = go.AddComponent<TextMeshProUGUI>();
+            if (font) t.font = font;
             t.fontSize = fontSize;
             t.raycastTarget = false;
             t.textWrappingMode = TextWrappingModes.Normal;

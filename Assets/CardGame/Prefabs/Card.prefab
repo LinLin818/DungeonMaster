@@ -1450,9 +1450,9 @@ MonoBehaviour:
   back: {fileID: 1284642862258794045}
   selectedGlow: {fileID: 3461458189713310943}
   canvasGroup: {fileID: 4048172388667317231}
-  hoverLift: 24
-  hoverScale: 1.12
-  flyDuration: 0.5
+  hoverLift: 60
+  hoverScale: 1.3
+  flyDuration: 0.8
 --- !u!1 &8390674205769238672
 GameObject:
   m_ObjectHideFlags: 0

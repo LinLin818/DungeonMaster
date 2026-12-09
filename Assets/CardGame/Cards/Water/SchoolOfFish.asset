@@ -20,7 +20,7 @@ MonoBehaviour:
   artwork: {fileID: 0}
   artColor: {r: 1, g: 1, b: 1, a: 1}
   cost: 1
-  attack: 0
+  attack: 1
   health: 3
   onSummon: 0
   onSummonAmount: 0

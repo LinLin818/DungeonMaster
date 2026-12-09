@@ -15,7 +15,7 @@ MonoBehaviour:
   cardName: Overgrown Skeleton
   type: 0
   element: Grass
-  description: "When slain: heal your servants 2 HP."
+  description: "When slain: heal your servants 1 HP."
   baseSprite: {fileID: -312066086356503726, guid: 643c65fba40eb7b4c99eb660e0db3758, type: 3}
   artwork: {fileID: 0}
   artColor: {r: 1, g: 1, b: 1, a: 1}
@@ -25,6 +25,6 @@ MonoBehaviour:
   onSummon: 0
   onSummonAmount: 0
   whenSlain: 4
-  whenSlainAmount: 2
+  whenSlainAmount: 1
   freeMove: 0
   battleDamageReduction: 0
