@@ -7,6 +7,7 @@ public class MainMenuController : MonoBehaviour
 
     public void StartGame()
     {
+        ProloguePurse.NewRun();
         SceneManager.LoadScene(gameSceneName);
     }
 }

@@ -41,6 +41,8 @@ public sealed class ProloguePurse
     public static ProloguePurse Current { get; private set; } = new();
     public int Gold { get; private set; }
     public bool GuildRegistered { get; private set; }
+    public bool HomeIntroComplete { get; set; }
+    public bool FoodIntroComplete { get; set; }
     public int DeckSize => deckCards.Values.Sum();
     public bool HasStarterDeck => deckCards.Count > 0;
     public string DeckElement { get; private set; }

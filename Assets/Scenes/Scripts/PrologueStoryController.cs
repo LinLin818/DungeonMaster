@@ -89,7 +89,11 @@ public class PrologueStoryController : MonoBehaviour
         switch (chapter)
         {
             case Chapter.Home:
-                ProloguePurse.NewRun();
+                if (Purse.HomeIntroComplete)
+                {
+                    CompleteChapter();
+                    break;
+                }
                 objectiveText.text = "GOAL: FIND SOMETHING TO EAT";
                 completeAfterDialogue = true;
                 BeginDialogue(new[]
@@ -99,7 +103,7 @@ public class PrologueStoryController : MonoBehaviour
                 });
                 break;
             case Chapter.BurgerShop:
-                chapterComplete = Purse.GuildRegistered;
+                chapterComplete = Purse.FoodIntroComplete || Purse.GuildRegistered;
                 UpdateMealObjective();
                 CreateShop("BURGER SHOP", new PrologueShopMenu.Offer[]
                 {
@@ -213,12 +217,6 @@ public class PrologueStoryController : MonoBehaviour
             _ => "I should talk to the guild clerk first."
         };
         BeginDialogue(new[] { new DialogueLine("YOU", reminder) });
-    }
-
-    public void TryReturnToFoodShop()
-    {
-        if (chapter == Chapter.Guild && chapterComplete && !dialogueOpen)
-            fadeTransition.LoadScene("PrologueBurgerShop");
     }
 
     public void AdvanceDialogue()
@@ -454,10 +452,13 @@ public class PrologueStoryController : MonoBehaviour
     void CompleteChapter()
     {
         chapterComplete = true;
+        if (chapter == Chapter.Home)
+            Purse.HomeIntroComplete = true;
         if (chapter == Chapter.Guild)
             Purse.RegisterWithGuild();
         if (chapter == Chapter.BurgerShop)
         {
+            Purse.FoodIntroComplete = true;
             UpdateMealObjective();
             return;
         }

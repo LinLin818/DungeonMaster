@@ -1144,6 +1144,7 @@ MonoBehaviour:
   warningAt: 0.5
   dangerAt: 0.25
   fallbackText: {fileID: 907640003}
+  composeTwoDigitOverflow: 1
 --- !u!1 &532662677
 GameObject:
   m_ObjectHideFlags: 0

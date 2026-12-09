@@ -23,6 +23,11 @@ namespace CardGame
         [Range(0f, 1f)] public float dangerAt = 0.25f;
         [Tooltip("Optional. Used for values that have no sprite.")]
         public TMP_Text fallbackText;
+        [Tooltip("Compose overflow values from the individual digits in the 28x11 HP tiers sheet.")]
+        [SerializeField] bool composeTwoDigitOverflow;
+
+        RawImage tensDigit;
+        RawImage onesDigit;
 
         /// <summary>Shows the value in the normal colour.</summary>
         public void Show(int value) => Show(value, 0);
@@ -40,17 +45,59 @@ namespace CardGame
             }
 
             bool hasFrame = set != null && value < set.Length && set[value] != null;
+            bool usePixelDigits = !hasFrame && composeTwoDigitOverflow && image &&
+                value >= 10 && value < 100 && set != null && set.Length >= 10 &&
+                set[0] != null && set[value / 10] != null && set[value % 10] != null;
+
+            if (usePixelDigits)
+            {
+                if (!tensDigit) tensDigit = CreateDigit(false);
+                if (!onesDigit) onesDigit = CreateDigit(true);
+                ShowDigit(tensDigit, set[value / 10], 13f, 3f);
+                ShowDigit(onesDigit, set[value % 10], 12f, 4f);
+            }
+            else if (tensDigit)
+            {
+                tensDigit.gameObject.SetActive(false);
+                onesDigit.gameObject.SetActive(false);
+            }
 
             if (fallbackText)
             {
-                fallbackText.gameObject.SetActive(!hasFrame);
-                if (!hasFrame) fallbackText.text = value.ToString();
+                bool showText = !hasFrame && !usePixelDigits;
+                fallbackText.gameObject.SetActive(showText);
+                if (showText) fallbackText.text = value.ToString();
             }
 
             if (!image) return;
             if (hasFrame) image.sprite = set[value];
+            else if (usePixelDigits) image.sprite = set[0];
             else if (!fallbackText && HasFrames(set)) image.sprite = set[set.Length - 1];
-            image.enabled = hasFrame || !fallbackText;
+            image.enabled = hasFrame || usePixelDigits || !fallbackText;
+        }
+
+        RawImage CreateDigit(bool right)
+        {
+            var digit = new GameObject(right ? "HP Ones" : "HP Tens", typeof(RectTransform), typeof(RawImage));
+            var graphic = digit.GetComponent<RawImage>();
+            RectTransform rect = graphic.rectTransform;
+            rect.SetParent(image.rectTransform, false);
+            rect.anchorMin = new Vector2((right ? 14f : 11f) / 28f, 0f);
+            rect.anchorMax = new Vector2((right ? 18f : 14f) / 28f, 1f);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            graphic.raycastTarget = false;
+            return graphic;
+        }
+
+        static void ShowDigit(RawImage digit, Sprite sprite, float cropOffset, float width)
+        {
+            // Replace the middle of the zero frame with the new digits while leaving the frame's border intact.
+            Rect source = sprite.rect;
+            Texture2D texture = sprite.texture;
+            digit.texture = texture;
+            digit.uvRect = new Rect((source.x + cropOffset) / texture.width, source.y / texture.height,
+                width / texture.width, source.height / texture.height);
+            digit.gameObject.SetActive(true);
         }
 
         static bool HasFrames(Sprite[] s) => s != null && s.Length > 0;

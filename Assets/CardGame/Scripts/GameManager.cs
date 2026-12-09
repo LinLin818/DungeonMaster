@@ -246,7 +246,8 @@ namespace CardGame
             enemyTurnRunning = false;
             if (gameLog) gameLog.Clear();
             if (mealBuff.Name != null) Log($"{mealBuff.Name} buff: {mealBuff.Description}.");
-            playerGoesFirst = firstTurn == FirstTurn.Player || (firstTurn == FirstTurn.Random && UnityEngine.Random.value < 0.5f);
+            playerGoesFirst = firstTurn == FirstTurn.Player ||
+                (firstTurn == FirstTurn.Random && UnityEngine.Random.value < 0.5f);
 
             // Campaign battles use the merchant's deck and purchases. Standalone battles use the normal element pool.
             bool useStarterDeck = prologuePurse?.HasStarterDeck == true;
