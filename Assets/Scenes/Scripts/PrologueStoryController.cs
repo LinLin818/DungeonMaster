@@ -111,7 +111,7 @@ public class PrologueStoryController : MonoBehaviour
             case Chapter.Guild:
                 chapterComplete = Purse.GuildRegistered;
                 objectiveText.text = chapterComplete
-                    ? "GUILD CLERK [E]  |  FOOD SHOP WEST"
+                    ? "FOOD SHOP WEST  |  TOWER EAST"
                     : "GOAL: APPLY FOR WORK AT THE GUILD";
                 break;
             case Chapter.CardShop:
@@ -141,12 +141,6 @@ public class PrologueStoryController : MonoBehaviour
                 UIClickSound.Play();
                 AdvanceDialogue();
             }
-            return;
-        }
-
-        if (chapter == Chapter.Guild && chapterComplete && NearMerchant && keyboard.eKey.wasPressedThisFrame)
-        {
-            RedeemMobDrops();
             return;
         }
 
@@ -225,16 +219,6 @@ public class PrologueStoryController : MonoBehaviour
     {
         if (chapter == Chapter.Guild && chapterComplete && !dialogueOpen)
             fadeTransition.LoadScene("PrologueBurgerShop");
-    }
-
-    void RedeemMobDrops()
-    {
-        int drops = Purse.MobDrops;
-        int gold = Purse.RedeemMobDrops();
-        string message = drops == 0
-            ? $"Bring me mob drops from the tower. I'll pay {ProloguePurse.GoldPerDrop} gold each."
-            : $"I counted {drops} {(drops == 1 ? "drop" : "drops")}. Here's {gold} gold. You have {Purse.Gold} gold now.";
-        BeginDialogue(new[] { new DialogueLine("GUILD CLERK", message) });
     }
 
     public void AdvanceDialogue()

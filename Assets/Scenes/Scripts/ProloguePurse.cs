@@ -36,12 +36,10 @@ public readonly struct MealBuff
 
 public sealed class ProloguePurse
 {
-    public const int GoldPerDrop = 3;
     public const int MaxCardCopies = 2;
 
     public static ProloguePurse Current { get; private set; } = new();
     public int Gold { get; private set; }
-    public int MobDrops { get; private set; }
     public bool GuildRegistered { get; private set; }
     public int DeckSize => deckCards.Values.Sum();
     public bool HasStarterDeck => deckCards.Count > 0;
@@ -57,22 +55,12 @@ public sealed class ProloguePurse
 
     public void RegisterWithGuild() => GuildRegistered = true;
 
-    public void CollectMobDrop() => MobDrops++;
-
     /// <summary>Gold for beating a dungeon map level: 5 for level 1, +2 for each level after it.</summary>
     public static int LevelReward(int levelIndex) => 5 + 2 * Mathf.Max(0, levelIndex);
 
     public void EarnGold(int amount)
     {
         if (amount > 0) Gold += amount;
-    }
-
-    public int RedeemMobDrops()
-    {
-        int payout = MobDrops * GoldPerDrop;
-        Gold += payout;
-        MobDrops = 0;
-        return payout;
     }
 
     public string MealRequirement(PrologueMeal meal) => meal switch

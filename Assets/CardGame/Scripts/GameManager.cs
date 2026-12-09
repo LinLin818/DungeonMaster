@@ -1382,14 +1382,7 @@ namespace CardGame
                 if (dead.Count == 0) return;
 
                 foreach (var (slot, card) in dead)
-                {
-                    if (!slot.isPlayerSide && prologuePurse != null)
-                    {
-                        prologuePurse.CollectMobDrop();
-                        Log($"Collected a mob drop from {card.data.cardName}.");
-                    }
                     SendToGrave(slot, slot.isPlayerSide ? playerGrave : enemyGrave);
-                }
 
                 foreach (var (slot, card) in dead)
                     if (card.data.whenSlain != ServantAbility.None)
@@ -1637,11 +1630,7 @@ namespace CardGame
             {
                 Log(enemyHealth <= 0 ? "You win! Press Restart to play again." : "You lose. Press Restart to try again.");
                 if (prologuePurse != null && returnToGuildButton)
-                {
                     returnToGuildButton.gameObject.SetActive(true);
-                    if (prologuePurse.MobDrops > 0)
-                        Log($"Return to the guild to redeem your {prologuePurse.MobDrops} mob drops.");
-                }
             }
             if (enemyHealth > 0) MusicPlayer.PlayDefeat(); // you lost: battle music fades, defeat tune plays
             RefreshUI();

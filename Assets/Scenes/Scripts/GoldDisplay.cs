@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 
 // Shows the player's gold, e.g. "12". Put it on a TextMeshPro - Text (UI) object.
-// It updates by itself whenever the gold changes (shops, level rewards, mob drops redeemed).
+// Updates when level rewards or purchases change the balance.
 [RequireComponent(typeof(TMP_Text))]
 public class GoldDisplay : MonoBehaviour
 {

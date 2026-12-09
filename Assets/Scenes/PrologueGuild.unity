@@ -268,7 +268,6 @@ MonoBehaviour:
   speakerText: {fileID: 1448834864}
   bodyText: {fileID: 861695805}
   objectiveText: {fileID: 1451650193}
-  merchant: {fileID: 1252316936}
 --- !u!4 &237602228
 Transform:
   m_ObjectHideFlags: 0
