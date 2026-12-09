@@ -19,9 +19,16 @@ public class SceneExit : MonoBehaviour
 
     bool used;
 
+    // Ignore the player right after the scene loads, so arriving inside this exit
+    // doesn't send them straight back out. Walk out and back in to use it.
+    const float ArrivalGrace = 0.75f;
+    float readyTime;
+
+    void Start() => readyTime = Time.time + ArrivalGrace;
+
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (used || !other.TryGetComponent(out SideScrollerPlayerController player))
+        if (used || Time.time < readyTime || !other.TryGetComponent(out SideScrollerPlayerController player))
             return;
 
         used = true;
