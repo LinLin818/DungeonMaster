@@ -135,7 +135,7 @@ public class PrologueStoryController : MonoBehaviour
     void Update()
     {
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null)
+        if (keyboard == null || CardGame.PauseMenu.IsPaused || CardGame.DeckEditor.IsOpen)
             return;
 
         if (dialogueOpen)

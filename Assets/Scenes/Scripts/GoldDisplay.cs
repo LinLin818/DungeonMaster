@@ -12,7 +12,12 @@ public class GoldDisplay : MonoBehaviour
     TMP_Text label;
     int shown = int.MinValue;
 
-    void Awake() => label = GetComponent<TMP_Text>();
+    void Awake()
+    {
+        label = GetComponent<TMP_Text>();
+        // The always-on GoldHUD already shows the gold in the corner: don't show a second number over it.
+        if (FindAnyObjectByType<GoldHUD>() != null) gameObject.SetActive(false);
+    }
 
     void Update()
     {

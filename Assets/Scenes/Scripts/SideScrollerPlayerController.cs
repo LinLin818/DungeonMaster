@@ -31,7 +31,8 @@ public class SideScrollerPlayerController : MonoBehaviour
     void Update()
     {
         Keyboard keyboard = Keyboard.current;
-        if (!movementEnabled || keyboard == null)
+        if (CardGame.PauseMenu.IsPaused) return; // frozen while the pause menu is open
+        if (!movementEnabled || keyboard == null || CardGame.DeckEditor.IsOpen) // stand still while editing the deck
         {
             horizontalInput = 0f;
             UpdateAnimation();

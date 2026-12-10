@@ -251,6 +251,35 @@ namespace CardGame
             return dropSprite;
         }
 
+        /// <summary>
+        /// Adds the printed cost / ATK / HP number sprites onto an image that shows a card's *_Base art
+        /// at <paramref name="scale"/> UI units per art pixel (the image's rect must be exactly the art's size × scale).
+        /// For cards shown outside play: the grave pile and the deck editor.
+        /// </summary>
+        public static void AddPrintedStatDigits(RectTransform art, CardData d, float scale)
+        {
+            CardStatNumbers n = CardStatNumbers.Default;
+            if (n == null || d == null || d.baseSprite == null) return;
+            AddPrintedDigit(art, CardStatNumbers.Pick(n.cost, d.cost), CostCell, scale);
+            if (d.type != CardType.Servant) return;
+            AddPrintedDigit(art, CardStatNumbers.Pick(n.health, d.health), HealthCell, scale);
+            AddPrintedDigit(art, CardStatNumbers.Pick(n.attack, d.attack), AttackCell, scale);
+        }
+
+        static void AddPrintedDigit(RectTransform art, Sprite sprite, Vector2 cellTopLeft, float scale)
+        {
+            if (sprite == null) return;
+            var go = new GameObject("StatDigit", typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(art, false);
+            var img = go.GetComponent<Image>();
+            img.sprite = sprite;
+            img.raycastTarget = false;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f); // top-left corner of the art
+            rt.sizeDelta = DigitCellSize * scale;
+            rt.anchoredPosition = new Vector2(cellTopLeft.x, -cellTopLeft.y) * scale;
+        }
+
         /// <summary>Puts an image over a rectangle of the *_Base art (pixels, top-left origin, y down).</summary>
         void PlaceOnArt(Image img, Vector2 cellTopLeft, Vector2 cellSize)
         {

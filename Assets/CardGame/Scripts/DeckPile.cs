@@ -28,12 +28,16 @@ namespace CardGame
         public int maxBacksShown = 6;
         public int cardsPerBack = 3;
         public float stackOffset = 3f;
+        [Tooltip("Show the top card face up on the pile (grave piles). Set by the GameManager.")]
+        public bool showTopCardFace;
 
         /// <summary>Fired when the deck is clicked.</summary>
         public event Action Clicked;
 
         readonly List<CardInstance> cards = new List<CardInstance>();
         readonly List<GameObject> backs = new List<GameObject>();
+        GameObject face;      // the top card's front, drawn over the stack when showTopCardFace is on
+        CardData faceCard;
 
         public int Count => cards.Count;
 
@@ -139,6 +143,44 @@ namespace CardGame
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
                 rt.anchoredPosition = new Vector2(i * stackOffset, i * stackOffset);
             }
+            RefreshFace();
+        }
+
+        /// <summary>Shows the top card's front (art + printed cost/ATK/HP) on top of the stack.</summary>
+        void RefreshFace()
+        {
+            CardData top = showTopCardFace && cards.Count > 0 && backs.Count > 0 ? cards[0].data : null;
+            if (top == null)
+            {
+                if (face) face.SetActive(false);
+                faceCard = null;
+                return;
+            }
+
+            if (face == null)
+            {
+                face = new GameObject("Top Card Face", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                face.transform.SetParent(stackRoot, false);
+                face.GetComponent<UnityEngine.UI.Image>().raycastTarget = false;
+            }
+            face.SetActive(true);
+            var rt = (RectTransform)face.transform;
+            var topBack = (RectTransform)backs[backs.Count - 1].transform;
+            rt.SetAsLastSibling();
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = topBack.anchoredPosition;
+            if (top == faceCard) return;
+
+            faceCard = top;
+            foreach (Transform child in rt) Destroy(child.gameObject);
+            var img = face.GetComponent<UnityEngine.UI.Image>();
+            img.sprite = top.baseSprite ? top.baseSprite : top.artwork;
+            img.color = Color.white;
+            Vector2 box = topBack.rect.size;
+            Vector2 art = img.sprite ? img.sprite.rect.size : box;
+            float scale = Mathf.Min(box.x / art.x, box.y / art.y);
+            rt.sizeDelta = art * scale;
+            CardView.AddPrintedStatDigits(rt, top, scale);
         }
     }
 }

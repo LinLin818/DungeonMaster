@@ -125,6 +125,7 @@ namespace CardGame
         int playerTurns, enemyTurns;    // turns started so far
         bool playerGoesFirst, playerTurnActive, busy, gameOver;
         string playerElement, enemyElement;   // deck element for this game (null = whole pool)
+        bool easyEnemy;                       // dungeon level 1: the enemy plays one card a turn and attacks carelessly
         ProloguePurse prologuePurse;
         MealBuff mealBuff;
         int PlayerMaxHealth => playerStartingHealth + mealBuff.MaxHealth;
@@ -154,6 +155,9 @@ namespace CardGame
             // Card back art for face-down cards and the deck piles.
             CardView.BackSprite = cardBackSprite;
             playerDeck.backSprite = enemyDeck.backSprite = cardBackSprite;
+            // Graves: the last card sent there is shown face up on top (instead of the old "RIP" backs).
+            playerGrave.backSprite = enemyGrave.backSprite = cardBackSprite;
+            playerGrave.showTopCardFace = enemyGrave.showTopCardFace = true;
 
             // Left column of the board (canvas units; the board is 1920x1080, its inside spans y +322..-326):
             // card preview at 3x the card art on top, its status line, then the battle log down to the bottom edge.
@@ -164,11 +168,59 @@ namespace CardGame
             cardPreview.source = PreviewCard;
             cardPreview.describe = PreviewStatus;
             CardView.HoverChanged += OnCardHover;
+            DevCheats.Activated += OnDevCheat;
+
+            // The pause menu (P) shows RESTART in battles.
+            PauseMenu.SetRestart(Restart);
 
             StartGame();
         }
 
-        void OnDestroy() => CardView.HoverChanged -= OnCardHover;
+        void OnDestroy()
+        {
+            CardView.HoverChanged -= OnCardHover;
+            DevCheats.Activated -= OnDevCheat;
+        }
+
+        void OnDevCheat()
+        {
+            Log(DevCheats.GodMode
+                ? $"DEV: +{DevCheats.GoldPerPress} gold. God mode ON: your servants are immune and deal {DevCheats.ServantAttack} damage."
+                : "DEV: God mode OFF. Your servants are back to normal.");
+            RefreshUI(); // applies (or removes) god mode on the servants already on the board
+        }
+
+        /// <summary>
+        /// Dev cheat (M, see DevCheats): your servants are immune to everything and have 999 ATK.
+        /// Runs on every RefreshUI and before each of your attacks, so newly summoned servants get it too.
+        /// When god mode is off it removes the immunity and the extra ATK again.
+        /// </summary>
+        void ApplyDevMode()
+        {
+            foreach (BoardSlot s in playerServantSlots)
+            {
+                CardInstance c = s.Occupant;
+                if (c == null) continue;
+                if (!DevCheats.GodMode)
+                {
+                    if (!c.devImmune) continue;
+                    c.devImmune = false;
+                    c.attack = Mathf.Max(0, c.attack - c.devAttackBoost);
+                    c.devAttackBoost = 0;
+                    continue;
+                }
+                c.devImmune = true;
+                if (c.attack < DevCheats.ServantAttack)
+                {
+                    c.devAttackBoost += DevCheats.ServantAttack - c.attack;
+                    c.attack = DevCheats.ServantAttack;
+                }
+                c.health = Mathf.Max(c.health, c.maxHealth);
+                c.torrentCounters = 0;
+                c.torrentPending = c.entanglePending = false;
+                c.cannotAttackThisTurn = c.cannotMoveThisTurn = false;
+            }
+        }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         // TEST CHEAT: press F9 during a battle to win instantly
@@ -252,9 +304,17 @@ namespace CardGame
             // Campaign battles use the merchant's deck and purchases. Standalone battles use the normal element pool.
             bool useStarterDeck = prologuePurse?.HasStarterDeck == true;
             playerElement = useStarterDeck ? prologuePurse.DeckElement : PickElement(playerDeckElement, null);
-            enemyElement = PickElement(enemyDeckElement, playerElement);
             playerDeck.Fill(useStarterDeck ? prologuePurse.BuildPlayerDeck() : BuildElementDeck(playerElement), 1);
-            enemyDeck.Fill(BuildElementDeck(enemyElement), 1);
+            // Dungeon map battles: each level has its own enemy deck. Battles opened directly use the inspector setting.
+            int level = LevelProgress.CurrentLevel;
+            easyEnemy = level == 0;
+            if (level >= 0)
+                enemyDeck.Fill(BuildLevelDeck(level, out enemyElement), 1);
+            else
+            {
+                enemyElement = PickElement(enemyDeckElement, playerElement);
+                enemyDeck.Fill(BuildElementDeck(enemyElement), 1);
+            }
             playerGrave.Clear();
             enemyGrave.Clear();
 
@@ -278,6 +338,48 @@ namespace CardGame
         }
 
         static bool SameElement(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// The enemy deck for a dungeon map level (0-based):
+        ///   1  Sprites: 12 random Fire / Water / Grass Sprite cards, with an easier enemy (see easyEnemy)
+        ///   2  Water deck     3  Fire deck     4  Grass deck
+        ///   5  Boss: one of every card from all three decks
+        /// 'label' names the deck for the battle log.
+        /// </summary>
+        List<CardData> BuildLevelDeck(int level, out string label)
+        {
+            switch (level)
+            {
+                case 0:
+                {
+                    label = "Sprite";
+                    var sprites = new List<CardData>();
+                    foreach (CardData c in cardPool)
+                        if (c != null && c.type == CardType.Servant && c.cardName.EndsWith("Sprite") && !sprites.Contains(c))
+                            sprites.Add(c);
+                    if (sprites.Count == 0) goto case 1;
+                    var deck = new List<CardData>();
+                    for (int i = 0; i < 12; i++) deck.Add(sprites[UnityEngine.Random.Range(0, sprites.Count)]);
+                    return deck;
+                }
+                case 1: label = "Water"; return BuildElementDeck(label);
+                case 2: label = "Fire"; return BuildElementDeck(label);
+                case 3: label = "Grass"; return BuildElementDeck(label);
+                default:
+                {
+                    label = "mixed (all three elements)";
+                    var deck = new List<CardData>();
+                    foreach (CardData c in cardPool)
+                        if (c != null && !deck.Contains(c)) deck.Add(c);
+                    for (int i = deck.Count - 1; i > 0; i--)
+                    {
+                        int j = UnityEngine.Random.Range(0, i + 1);
+                        (deck[i], deck[j]) = (deck[j], deck[i]);
+                    }
+                    return deck;
+                }
+            }
+        }
 
         /// <summary>Builds a shuffled deck from the card pool for this element.</summary>
         List<CardData> BuildElementDeck(string element)
@@ -337,6 +439,7 @@ namespace CardGame
             int mine = playerGoesFirst ? firstPlayerOpeningHand : secondPlayerOpeningHand;
             int theirs = playerGoesFirst ? secondPlayerOpeningHand : firstPlayerOpeningHand;
             string decks = $"Your {playerElement ?? "mixed"} deck vs the enemy's {enemyElement ?? "mixed"} deck.";
+            if (LevelProgress.CurrentLevel >= 0) decks = $"Dungeon level {LevelProgress.CurrentLevel + 1}. " + decks;
             Log(playerGoesFirst
                 ? $"{decks} You go first: you draw {mine}, the enemy draws {theirs}."
                 : $"{decks} The enemy goes first: you draw {mine}, the enemy draws {theirs}.");
@@ -1314,6 +1417,7 @@ namespace CardGame
             if (a == null || a.view == null) yield break;
             while (a.view.IsAnimating) yield return null;
             a.attackedThisTurn = true;
+            if (attackerIsPlayer) ApplyDevMode();
 
             yield return AttackTraps(attackerSlot, attackerIsPlayer);
             if (attackCancelled || attackerSlot.Occupant != a || a.view == null)
@@ -1355,7 +1459,7 @@ namespace CardGame
         /// </summary>
         int DealDamage(CardInstance c, int amount, bool inBattle = false)
         {
-            if (c == null) return 0;
+            if (c == null || c.devImmune) return 0;
             if (inBattle) amount -= c.data.battleDamageReduction;
             if (amount <= 0) return 0;
             if (c.shielded)
@@ -1419,8 +1523,9 @@ namespace CardGame
         IEnumerator EnemyPlayRoutine()
         {
             int played = 0;
+            int maxPlays = easyEnemy ? 1 : int.MaxValue; // the level 1 enemy plays one card a turn
             bool placedOne = true;
-            while (placedOne && !gameOver)
+            while (placedOne && !gameOver && played < maxPlays)
             {
                 placedOne = false;
                 enemyHand.Sort((x, y) => y.data.cost.CompareTo(x.data.cost));
@@ -1566,7 +1671,13 @@ namespace CardGame
                 int toA = b != null ? b.attack - a.data.battleDamageReduction : 0;
                 int toB = b != null ? a.attack - b.data.battleDamageReduction : 0;
                 bool badTrade = b != null && !a.shielded && toA >= a.health && (b.shielded || b.health > toB);
-                if (badTrade) continue;
+                if (badTrade && !easyEnemy) continue;           // the level 1 enemy attacks into bad trades
+                if (easyEnemy && UnityEngine.Random.value < 0.35f) // ...and sometimes forgets to attack at all
+                {
+                    Log($"Enemy {a.data.cardName} hesitates and doesn't attack.");
+                    yield return Pause(0.35f);
+                    continue;
+                }
 
                 Log($"Enemy {a.data.cardName} attacks your {LaneNames[lane]} lane!");
                 yield return Pause(0.35f);
@@ -1585,7 +1696,7 @@ namespace CardGame
                 empty.Add(enemyServantSlots[lane]);
                 if (!playerServantSlots[lane].IsEmpty) blocking.Add(enemyServantSlots[lane]);
             }
-            List<BoardSlot> pickFrom = blocking.Count > 0 ? blocking : empty;
+            List<BoardSlot> pickFrom = blocking.Count > 0 && !easyEnemy ? blocking : empty; // the easy enemy doesn't aim to block
             return pickFrom.Count == 0 ? null : pickFrom[UnityEngine.Random.Range(0, pickFrom.Count)];
         }
 
@@ -1653,6 +1764,7 @@ namespace CardGame
 
         void RefreshUI()
         {
+            ApplyDevMode();
             if (playerHealthCounter) playerHealthCounter.Show(Mathf.Max(0, playerHealth), PlayerMaxHealth);
             else if (playerHealthText) playerHealthText.text = Mathf.Max(0, playerHealth).ToString();
             if (enemyHealthCounter) enemyHealthCounter.Show(Mathf.Max(0, enemyHealth), startingHealth);

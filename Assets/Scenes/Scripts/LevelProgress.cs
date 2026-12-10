@@ -25,6 +25,12 @@ public static class LevelProgress
         }
     }
 
+    // Enemy deck of each map level, shown under its node (GameManager.BuildLevelDeck builds the decks)
+    static readonly string[] LevelNames = { "SPRITES", "WATER", "FIRE", "GRASS", "BOSS" };
+
+    public static string LevelName(int levelIndex) =>
+        levelIndex >= 0 && levelIndex < LevelNames.Length ? LevelNames[levelIndex] : "LEVEL";
+
     public static bool IsUnlocked(int levelIndex) => levelIndex <= HighestUnlocked;
 
     public static bool IsCompleted(int levelIndex) => levelIndex < HighestUnlocked;

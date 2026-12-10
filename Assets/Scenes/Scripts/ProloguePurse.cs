@@ -37,6 +37,8 @@ public readonly struct MealBuff
 public sealed class ProloguePurse
 {
     public const int MaxCardCopies = 2;
+    /// <summary>The deck editor won't let the deck drop below this many cards.</summary>
+    public const int MinDeckSize = 10;
 
     public static ProloguePurse Current { get; private set; } = new();
     public int Gold { get; private set; }
@@ -44,11 +46,13 @@ public sealed class ProloguePurse
     public bool HomeIntroComplete { get; set; }
     public bool FoodIntroComplete { get; set; }
     public int DeckSize => deckCards.Values.Sum();
-    public bool HasStarterDeck => deckCards.Count > 0;
+    public bool HasStarterDeck => ownedCards.Count > 0;
     public string DeckElement { get; private set; }
     public PrologueMeal QueuedMeal { get; private set; }
     public PrologueMeal NextMealGoal { get; private set; } = PrologueMeal.Burger;
 
+    // Cards you own (starter deck + purchases), and how many of each are in your battle deck (never more than owned).
+    readonly Dictionary<CardData, int> ownedCards = new();
     readonly Dictionary<CardData, int> deckCards = new();
     bool enteringBattle;
 
@@ -111,12 +115,37 @@ public sealed class ProloguePurse
 
             DeckElement ??= card.element;
             if (card.element == DeckElement)
-                deckCards[card] = MaxCardCopies;
+                ownedCards[card] = deckCards[card] = MaxCardCopies;
         }
         return HasStarterDeck;
     }
 
-    public int CardCopies(CardData card) => deckCards.TryGetValue(card, out int copies) ? copies : 0;
+    /// <summary>Copies you own (in the deck or set aside).</summary>
+    public int CardCopies(CardData card) => ownedCards.TryGetValue(card, out int copies) ? copies : 0;
+
+    /// <summary>Copies currently in your battle deck.</summary>
+    public int DeckCopies(CardData card) => deckCards.TryGetValue(card, out int copies) ? copies : 0;
+
+    /// <summary>Every card you own, for the deck editor.</summary>
+    public IEnumerable<CardData> OwnedCards => ownedCards.Keys;
+
+    /// <summary>Deck editor: put one more owned copy of a card into the deck.</summary>
+    public bool AddToDeck(CardData card)
+    {
+        int inDeck = DeckCopies(card);
+        if (card == null || inDeck >= CardCopies(card)) return false;
+        deckCards[card] = inDeck + 1;
+        return true;
+    }
+
+    /// <summary>Deck editor: take one copy of a card out of the deck (you keep it). Refused below MinDeckSize.</summary>
+    public bool RemoveFromDeck(CardData card)
+    {
+        int inDeck = DeckCopies(card);
+        if (card == null || inDeck <= 0 || DeckSize <= MinDeckSize) return false;
+        deckCards[card] = inDeck - 1;
+        return true;
+    }
 
     public bool TryBuyCard(CardData card, int price)
     {
@@ -127,7 +156,8 @@ public sealed class ProloguePurse
         if (copies >= MaxCardCopies || !TrySpend(price))
             return false;
 
-        deckCards[card] = copies + 1;
+        ownedCards[card] = copies + 1;
+        deckCards[card] = DeckCopies(card) + 1; // a new card goes straight into the deck
         return true;
     }
 

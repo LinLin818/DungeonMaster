@@ -90,6 +90,8 @@ public sealed class GoldHUD : MonoBehaviour
         text.anchoredPosition = new Vector2(114f, -24f);
         text.sizeDelta = new Vector2(240f, 72f);
         var tmp = textGo.AddComponent<TextMeshProUGUI>();
+        var style = Resources.Load<CardGame.PauseMenuStyle>(CardGame.PauseMenuStyle.ResourcePath);
+        if (style != null && style.font != null) tmp.font = style.font; // overworld pixel font
         tmp.fontSize = 48f;
         tmp.color = new Color(1f, 0.89f, 0.54f);
         tmp.alignment = TextAlignmentOptions.MidlineLeft;

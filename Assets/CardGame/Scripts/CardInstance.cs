@@ -41,6 +41,10 @@ namespace CardGame
         public int overgrowth;
         /// <summary>TORRENT / Entangle land on its owner's next turn.</summary>
         public bool torrentPending, entanglePending;
+        /// <summary>Dev cheat (M, see DevCheats): takes no damage and ignores TORRENT / Entangle.</summary>
+        public bool devImmune;
+        /// <summary>ATK added by the dev cheat to reach 999; taken off again when god mode is turned off.</summary>
+        public int devAttackBoost;
 
         /// <summary>The on-screen object for this card (null while it sits in a deck, grave or the enemy's hidden hand).</summary>
         public CardView view;
@@ -75,6 +79,8 @@ namespace CardGame
             shielded = false;
             torrentPending = entanglePending = false;
             torrentCounters = overgrowth = 0;
+            devImmune = false;
+            devAttackBoost = 0;
         }
 
         /// <summary>OVERGROW: +1 HP (and max HP), until it has grown MaxOvergrowth. Returns true if it grew.</summary>
@@ -92,6 +98,7 @@ namespace CardGame
         /// </summary>
         public bool HitWithTorrent()
         {
+            if (devImmune) return false;
             torrentPending = true;
             torrentCounters++;
             if (torrentCounters < TorrentCountersToDestroy) return false;
@@ -106,6 +113,7 @@ namespace CardGame
             cannotAttackThisTurn = torrentPending || entanglePending;
             cannotMoveThisTurn = entanglePending;
             torrentPending = entanglePending = false;
+            if (devImmune) cannotAttackThisTurn = cannotMoveThisTurn = false;
         }
 
         /// <summary>End of its owner's turn: "this turn" effects wear off.</summary>

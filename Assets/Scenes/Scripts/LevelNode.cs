@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -26,6 +27,11 @@ public class LevelNode : MonoBehaviour
     Button button;
     Image image;
     Color normalTint;
+    TextMeshProUGUI label;
+
+    static readonly Color LabelOpen = new Color(1f, 0.8f, 0.38f, 1f);      // gold
+    static readonly Color LabelLocked = new Color(0.55f, 0.5f, 0.62f, 1f); // dim purple-grey
+    static readonly Color LabelDone = new Color(0.62f, 0.9f, 0.55f, 1f);   // green
 
     void Awake()
     {
@@ -33,6 +39,28 @@ public class LevelNode : MonoBehaviour
         image = GetComponent<Image>();
         if (image != null) normalTint = image.color;
         button.onClick.AddListener(OnClicked);
+        CreateLabel();
+    }
+
+    // "1. SPRITES" under the node, in the overworld font (taken from Resources/PauseMenuStyle)
+    void CreateLabel()
+    {
+        var go = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+        go.transform.SetParent(transform, false);
+        label = go.GetComponent<TextMeshProUGUI>();
+        var style = Resources.Load<CardGame.PauseMenuStyle>(CardGame.PauseMenuStyle.ResourcePath);
+        if (style != null && style.font != null) label.font = style.font;
+        label.text = $"{levelIndex + 1}. {LevelProgress.LevelName(levelIndex)}";
+        label.fontSize = 30f;
+        label.alignment = TextAlignmentOptions.Center;
+        label.raycastTarget = false;
+        label.outlineWidth = 0.25f;
+        label.outlineColor = new Color32(17, 9, 25, 255);
+        var rt = label.rectTransform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = new Vector2(0f, -14f);
+        rt.sizeDelta = new Vector2(300f, 40f);
     }
 
     void OnEnable()
@@ -51,6 +79,7 @@ public class LevelNode : MonoBehaviour
         if (image != null) image.color = unlocked ? normalTint : lockedTint;
         if (lockedOverlay != null) lockedOverlay.SetActive(!unlocked);
         if (completedMark != null) completedMark.SetActive(completed);
+        if (label != null) label.color = completed ? LabelDone : unlocked ? LabelOpen : LabelLocked;
     }
 
     void OnClicked()
