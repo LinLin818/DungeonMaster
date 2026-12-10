@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CardGame;
 using TMPro;
 using UnityEngine;
@@ -42,6 +43,11 @@ public sealed class PrologueShopMenu
     readonly TMP_Text buttonLabelStyle;
     readonly Button buttonStyle;
 
+    // Card shop with cards of several elements: one tab per element (FIRE / WATER / GRASS).
+    readonly RectTransform[] tiles;
+    readonly string[] tileTab;                       // element tab of each tile (null = always shown)
+    readonly List<(string element, TMP_Text label)> tabs = new();
+
     public bool IsOpen => root.gameObject.activeSelf;
 
     public PrologueShopMenu(GameObject dialoguePanel, TMP_Text speakerStyle, TMP_Text dialogueStyle,
@@ -53,6 +59,8 @@ public sealed class PrologueShopMenu
         buttonLabelStyle = buttonStyle.GetComponentInChildren<TMP_Text>(true);
         prices = new TMP_Text[offers.Count];
         buttons = new Button[offers.Count];
+        tiles = new RectTransform[offers.Count];
+        tileTab = new string[offers.Count];
 
         Canvas canvas = dialoguePanel.GetComponentInParent<Canvas>();
         Image dialogueBackground = dialoguePanel.GetComponent<Image>();
@@ -73,17 +81,48 @@ public sealed class PrologueShopMenu
         status = Label(panel, "", 17, dialogueStyle, TextAlignmentOptions.Left, .04f, .025f, .96f, .14f);
         status.textWrappingMode = TextWrappingModes.Normal;
 
+        // Bought cards of more than one element -> element tabs, each laid out as its own page.
+        var slotInPage = new int[offers.Count];
+        var pageSize = new Dictionary<string, int>();
+        for (int i = 0; i < offers.Count; i++)
+        {
+            CardData c = offers[i].Card;
+            tileTab[i] = cardShop && c != null && offers[i].Price > 0 && !string.IsNullOrEmpty(c.element) ? c.element : null;
+            string key = tileTab[i] ?? "";
+            pageSize.TryGetValue(key, out int n);
+            slotInPage[i] = n;
+            pageSize[key] = n + 1;
+        }
+        bool useTabs = pageSize.Keys.Count(k => k != "") > 1;
+        if (!useTabs)
+            for (int i = 0; i < offers.Count; i++) { tileTab[i] = null; slotInPage[i] = i; }
+        else
+        {
+            int t = 0;
+            foreach (string element in pageSize.Keys.Where(k => k != ""))
+            {
+                string e = element;
+                float left = .04f + t++ * .15f;
+                Button tab = MakeButton(panel, e.ToUpper(), left, .765f, left + .14f, .835f, 16, () => ShowTab(e));
+                tabs.Add((e, tab.GetComponentInChildren<TMP_Text>()));
+            }
+        }
+
         const int columns = 3;
-        int rows = Mathf.Max(1, Mathf.CeilToInt(offers.Count / (float)columns));
-        float rowHeight = .66f / rows;
+        int perPage = useTabs ? pageSize.Where(p => p.Key != "").Max(p => p.Value) : offers.Count;
+        int rows = Mathf.Max(1, Mathf.CeilToInt(perPage / (float)columns));
+        float gridTop = useTabs ? .74f : .83f;
+        float rowHeight = (useTabs ? .57f : .66f) / rows;
         for (int i = 0; i < offers.Count; i++)
         {
             Offer offer = offers[i];
-            float x = .04f + (i % columns) * (.935f / columns);
-            float top = .83f - (i / columns) * rowHeight;
+            int slot = slotInPage[i];
+            float x = .04f + (slot % columns) * (.935f / columns);
+            float top = gridTop - (slot / columns) * rowHeight;
             RectTransform tile = Box(panel, offer.Name,
                 new Vector2(x, top - rowHeight + .02f), new Vector2(x + .875f / columns, top));
             Fill(tile, tileColor);
+            tiles[i] = tile;
 
             bool starterChoice = offer.Card != null && offer.Price == 0;
             if (cardShop)
@@ -123,10 +162,22 @@ public sealed class PrologueShopMenu
             prices[i] = buttons[i].GetComponentInChildren<TMP_Text>();
         }
 
+        if (useTabs) ShowTab(tabs[0].element);
         SetOpen(false);
     }
 
     public void SetOpen(bool open) => root.gameObject.SetActive(open);
+
+    /// <summary>Card shop: shows only the cards of <paramref name="element"/> (falls back to the first tab).</summary>
+    public void ShowTab(string element)
+    {
+        if (tabs.Count == 0) return;
+        if (element == null || !tabs.Exists(t => t.element == element)) element = tabs[0].element;
+        for (int i = 0; i < tiles.Length; i++)
+            tiles[i].gameObject.SetActive(tileTab[i] == null || tileTab[i] == element);
+        foreach (var (e, label) in tabs)
+            label.text = e == element ? $"> {e.ToUpper()} <" : e.ToUpper();
+    }
 
     public void Remove()
     {

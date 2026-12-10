@@ -150,7 +150,8 @@ public sealed class ProloguePurse
 
     public bool TryBuyCard(CardData card, int price)
     {
-        if (!HasStarterDeck || card == null || card.element != DeckElement)
+        // Any element can be bought once you have a starter deck (DeckElement stays your starter's element).
+        if (!HasStarterDeck || card == null)
             return false;
 
         int copies = CardCopies(card);

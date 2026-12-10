@@ -288,13 +288,15 @@ public class PrologueStoryController : MonoBehaviour
             return;
         }
 
+        // Every element is for sale; the shop shows one element per tab, starting with your deck's.
         foreach (CardListing listing in cardStock)
         {
             CardData card = listing.card;
-            if (card != null && card.element == Purse.DeckElement)
+            if (card != null)
                 offers.Add(new(card.cardName, $"{card.type}  /  {card.cost} mana", listing.price, card));
         }
         CreateShop("TOWER CARD SHOP", offers);
+        shopMenu.ShowTab(Purse.DeckElement);
     }
 
     void ChooseStarterDeck(PrologueShopMenu.Offer offer)
