@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CardGame;
@@ -180,6 +181,84 @@ public sealed class ProloguePurse
         Current.enteringBattle = false;
         return Current;
     }
+
+    // ---------------------------------------------------------------- save profiles (see SaveProfiles)
+
+    [Serializable]
+    class SaveData
+    {
+        public int gold;
+        public bool guildRegistered, homeIntroComplete, foodIntroComplete;
+        public string deckElement;
+        public PrologueMeal queuedMeal, nextMealGoal;
+        public List<CardCount> owned = new(), deck = new();
+    }
+
+    [Serializable]
+    class CardCount
+    {
+        public string card;   // CardData asset name, found again through CardCatalog
+        public int copies;
+    }
+
+    /// <summary>Everything this run has earned, as JSON for a save profile.</summary>
+    public string ToJson()
+    {
+        var data = new SaveData
+        {
+            gold = Gold,
+            guildRegistered = GuildRegistered,
+            homeIntroComplete = HomeIntroComplete,
+            foodIntroComplete = FoodIntroComplete,
+            deckElement = DeckElement,
+            queuedMeal = QueuedMeal,
+            nextMealGoal = NextMealGoal,
+        };
+        foreach (var (card, copies) in ownedCards.OrderBy(p => p.Key.name))
+            data.owned.Add(new CardCount { card = card.name, copies = copies });
+        foreach (var (card, copies) in deckCards.OrderBy(p => p.Key.name))
+            data.deck.Add(new CardCount { card = card.name, copies = copies });
+        return JsonUtility.ToJson(data);
+    }
+
+    /// <summary>Rebuilds a run from <see cref="ToJson"/>. Cards that no longer exist are skipped.</summary>
+    public static ProloguePurse FromJson(string json)
+    {
+        var purse = new ProloguePurse();
+        SaveData data = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<SaveData>(json);
+        if (data == null) return purse;
+
+        purse.Gold = Mathf.Max(0, data.gold);
+        purse.GuildRegistered = data.guildRegistered;
+        purse.HomeIntroComplete = data.homeIntroComplete;
+        purse.FoodIntroComplete = data.foodIntroComplete;
+        purse.DeckElement = string.IsNullOrEmpty(data.deckElement) ? null : data.deckElement;
+        purse.QueuedMeal = data.queuedMeal;
+        purse.NextMealGoal = data.nextMealGoal;
+        foreach (CardCount c in data.owned)
+            if (CardCatalog.Find(c.card) is CardData card && c.copies > 0)
+                purse.ownedCards[card] = Mathf.Min(c.copies, MaxCardCopies);
+        foreach (CardCount c in data.deck)
+            if (CardCatalog.Find(c.card) is CardData card && purse.CardCopies(card) > 0)
+                purse.deckCards[card] = Mathf.Clamp(c.copies, 0, purse.CardCopies(card));
+        return purse;
+    }
+
+    /// <summary>Gold, deck element and deck size from saved JSON, for the profile list (no cards loaded).</summary>
+    public static bool TryReadSummary(string json, out int gold, out string deckElement, out int deckSize)
+    {
+        gold = deckSize = 0;
+        deckElement = null;
+        SaveData data = string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<SaveData>(json);
+        if (data == null) return false;
+        gold = data.gold;
+        deckElement = string.IsNullOrEmpty(data.deckElement) ? null : data.deckElement;
+        deckSize = data.deck.Sum(c => c.copies);
+        return true;
+    }
+
+    /// <summary>Makes a loaded run the current one.</summary>
+    public static void Use(ProloguePurse purse) => Current = purse ?? new ProloguePurse();
 
     bool TrySpend(int price)
     {

@@ -18,7 +18,7 @@ public class MapPlayerMarker : MonoBehaviour
     [Tooltip("Up-and-down bobbing distance")]
     public float bobAmount = 10f;
 
-    const string LastShownKey = "MapMarkerLastLevel";
+    public const string LastShownKey = "MapMarkerLastLevel"; // per save profile (SaveProfiles.Key)
 
     RectTransform rect;
     Vector2 basePos;
@@ -36,7 +36,7 @@ public class MapPlayerMarker : MonoBehaviour
         if (levels == null || levels.Length == 0) return;
 
         int target = Mathf.Clamp(LevelProgress.HighestUnlocked, 0, levels.Length - 1);
-        int from = Mathf.Clamp(PlayerPrefs.GetInt(LastShownKey, target), 0, levels.Length - 1);
+        int from = Mathf.Clamp(PlayerPrefs.GetInt(SaveProfiles.Key(LastShownKey), target), 0, levels.Length - 1);
 
         basePos = PosAbove(from);
         rect.anchoredPosition = basePos;
@@ -78,7 +78,7 @@ public class MapPlayerMarker : MonoBehaviour
 
     void Remember(int i)
     {
-        PlayerPrefs.SetInt(LastShownKey, i);
+        PlayerPrefs.SetInt(SaveProfiles.Key(LastShownKey), i);
         PlayerPrefs.Save();
     }
 }

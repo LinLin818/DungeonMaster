@@ -1,13 +1,10 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
+
 
 public class MainMenuController : MonoBehaviour
 {
     [SerializeField] string gameSceneName = "Main";
 
-    public void StartGame()
-    {
-        ProloguePurse.NewRun();
-        SceneManager.LoadScene(gameSceneName);
-    }
+    // START button: pick a save profile first (ProfileMenu then continues it or starts a new game).
+    public void StartGame() => ProfileMenu.Open(gameSceneName);
 }

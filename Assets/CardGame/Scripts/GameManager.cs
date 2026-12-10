@@ -182,6 +182,41 @@ namespace CardGame
             DevCheats.Activated -= OnDevCheat;
         }
 
+        /// <summary>
+        /// Fills the two empty portrait windows on the board art: you (the hero) and the enemy's deck leader
+        /// (Hydruge / Kaedrun / Fern for Water / Fire / Grass, the three Sprites for level 1, all three mages
+        /// for the mixed boss deck). Art is in Resources/Portraits, 54x46 px like the windows on Field_Board.
+        /// </summary>
+        void ShowPortraits()
+        {
+            string enemyArt = enemyElement == null ? "Boss"
+                : enemyElement.StartsWith("mixed") ? "Boss"
+                : enemyElement; // "Sprite", "Water", "Fire" or "Grass"
+            SetPortrait(playerPortrait, "Portrait_Player", new Vector2(1f, -1f));
+            SetPortrait(enemyPortrait, "Portrait_" + enemyArt, new Vector2(1f, -1f));
+        }
+
+        static void SetPortrait(RectTransform frame, string spriteName, Vector2 offset)
+        {
+            if (frame == null) return;
+            Sprite sprite = Resources.Load<Sprite>("Portraits/" + spriteName);
+            Transform existing = frame.Find("Portrait Art");
+            Image img = existing ? existing.GetComponent<Image>() : null;
+            if (img == null)
+            {
+                var go = new GameObject("Portrait Art", typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(frame, false);
+                img = go.GetComponent<Image>();
+                img.raycastTarget = false; // clicks still reach the portrait (e.g. targeting the enemy)
+            }
+            img.sprite = sprite;
+            img.enabled = sprite != null;
+            var rt = img.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(108f, 92f); // the 54x46 window at the board's 2x scale
+            rt.anchoredPosition = offset;
+        }
+
         void OnDevCheat()
         {
             Log(DevCheats.GodMode
@@ -317,6 +352,7 @@ namespace CardGame
             }
             playerGrave.Clear();
             enemyGrave.Clear();
+            ShowPortraits();
 
             StartCoroutine(OpeningRoutine());
         }

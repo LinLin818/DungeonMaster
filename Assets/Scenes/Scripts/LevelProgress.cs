@@ -2,11 +2,11 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Remembers which levels are unlocked and which level is being played.
-// Saved with PlayerPrefs, so progress survives closing the game.
+// Saved with PlayerPrefs, so progress survives closing the game. Each save profile has its own (SaveProfiles.Key).
 // No need to attach this to anything: other scripts call it directly.
 public static class LevelProgress
 {
-    const string HighestUnlockedKey = "HighestUnlockedLevel";
+    public const string HighestUnlockedKey = "HighestUnlockedLevel";
 
     // The level the player is currently fighting (set when a map node is clicked)
     public static int CurrentLevel { get; private set; } = -1;
@@ -17,16 +17,18 @@ public static class LevelProgress
     // Highest level index the player may play. Level 0 is always unlocked.
     public static int HighestUnlocked
     {
-        get => PlayerPrefs.GetInt(HighestUnlockedKey, 0);
+        get => PlayerPrefs.GetInt(SaveProfiles.Key(HighestUnlockedKey), 0);
         private set
         {
-            PlayerPrefs.SetInt(HighestUnlockedKey, value);
+            PlayerPrefs.SetInt(SaveProfiles.Key(HighestUnlockedKey), value);
             PlayerPrefs.Save();
         }
     }
 
     // Enemy deck of each map level, shown under its node (GameManager.BuildLevelDeck builds the decks)
     static readonly string[] LevelNames = { "SPRITES", "WATER", "FIRE", "GRASS", "BOSS" };
+
+    public static int LevelCount => LevelNames.Length;
 
     public static string LevelName(int levelIndex) =>
         levelIndex >= 0 && levelIndex < LevelNames.Length ? LevelNames[levelIndex] : "LEVEL";
@@ -67,8 +69,8 @@ public static class LevelProgress
     // Wipes progress back to only level 0 unlocked
     public static void ResetProgress()
     {
-        PlayerPrefs.DeleteKey(HighestUnlockedKey);
-        PlayerPrefs.DeleteKey("MapMarkerLastLevel"); // used by MapPlayerMarker
+        PlayerPrefs.DeleteKey(SaveProfiles.Key(HighestUnlockedKey));
+        PlayerPrefs.DeleteKey(SaveProfiles.Key(MapPlayerMarker.LastShownKey));
         PlayerPrefs.Save();
     }
 }
